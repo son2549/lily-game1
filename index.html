@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>花蓮午餐與在地食農知識庫 | Hualien Food & Agri-Knowledge Quest</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Noto Sans TC, Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#06101f',
+            navy: '#0d2238',
+            gold: '#e5b94c',
+            teal: '#2dd4bf',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'Noto Sans Thai', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --gold: #e5b94c;
+      --teal: #2dd4bf;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #06101f 0%, #0a1a2e 55%, #0d2238 100%);
+      color: #f1f5f9;
+      font-family: 'Inter', 'Noto Sans TC', 'Noto Sans Thai', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Dark Mode Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: rgba(6, 16, 31, 0.85); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(229,185,76,0.75), rgba(45,212,191,0.7));
+      border-radius: 999px;
+      border: 1px solid rgba(13, 34, 56, 0.8);
+    }
+    ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #f3cd69, #2dd4bf); }
+
+    /* Fullscreen Ambient Canvases */
+    #sky-canvas, #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #sky-canvas { z-index: 0; }
+    #fx-canvas { z-index: 60; }
+
+    /* Subtle Aurora Glow */
+    .aurora {
+      position: fixed;
+      top: -140px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 130vw;
+      height: 440px;
+      background:
+        radial-gradient(ellipse at 32% 42%, rgba(45, 212, 191, 0.16) 0%, transparent 56%),
+        radial-gradient(ellipse at 68% 50%, rgba(229, 185, 76, 0.12) 0%, transparent 58%);
+      filter: blur(48px);
+      pointer-events: none;
+      z-index: 0;
+      animation: auroraDrift 15s ease-in-out infinite alternate;
+    }
+    @keyframes auroraDrift {
+      0% { transform: translateX(-53%) translateY(0) scale(1); opacity: 0.78; }
+      100% { transform: translateX(-47%) translateY(18px) scale(1.08); opacity: 1; }
+    }
+
+    /* Mountain Range Silhouettes */
+    .mountain-layer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 180px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glassmorphism Panels & Cards */
+    .glass-panel {
+      background: linear-gradient(160deg, rgba(16, 33, 56, 0.82) 0%, rgba(8, 19, 34, 0.92) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card {
+      background: rgba(15, 30, 50, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(45, 212, 191, 0.52);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.36), 0 0 22px rgba(45, 212, 191, 0.14);
+      transform: translateY(-2px);
+    }
+
+    /* Primary Gold Button */
+    .btn-gold {
+      background: linear-gradient(135deg, #f8da7c 0%, #e5b94c 52%, #c9942a 100%);
+      color: #06101f;
+      box-shadow: 0 10px 26px rgba(229, 185, 76, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.2s ease;
+    }
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      box-shadow: 0 14px 34px rgba(229, 185, 76, 0.48);
+      filter: brightness(1.04);
+    }
+    .btn-gold:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+    .btn-gold:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Tabs & Category Pills */
+    .tab-btn.active {
+      background: linear-gradient(135deg, #f8da7c 0%, #e5b94c 100%);
+      color: #06101f;
+      box-shadow: 0 5px 18px rgba(229, 185, 76, 0.38);
+    }
+    .cat-pill.active {
+      border-color: #e5b94c;
+      color: #f8da7c;
+      background: rgba(229, 185, 76, 0.15);
+      box-shadow: 0 0 14px rgba(229, 185, 76, 0.22);
+    }
+
+    /* 3D Flip Card */
+    .flip-scene { perspective: 1200px; }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      width: 100%;
+    }
+    .flip-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+    }
+
+    /* Animations */
+    @keyframes capsuleSpin {
+      0% { transform: scale(0.92) rotate(0deg); filter: drop-shadow(0 0 12px rgba(229,185,76,0.4)); }
+      50% { transform: scale(1.1) rotate(180deg); filter: drop-shadow(0 0 28px rgba(45,212,191,0.75)); }
+      100% { transform: scale(0.92) rotate(360deg); filter: drop-shadow(0 0 12px rgba(229,185,76,0.4)); }
+    }
+    .capsule-spinning { animation: capsuleSpin 0.65s linear infinite; }
+
+    @keyframes radialBurst {
+      0% { transform: scale(0.3); opacity: 0.9; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .light-burst {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 240px;
+      height: 240px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(248, 218, 124, 0.55) 0%, rgba(45, 212, 191, 0.25) 45%, transparent 72%);
+      pointer-events: none;
+      animation: radialBurst 0.75s ease-out forwards;
+    }
+
+    @keyframes revealPop {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-pop { animation: revealPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .is-wrong { animation: wrongShake 0.35s ease; }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 3.8s ease-in-out infinite; }
+
+    /* Interactive Map Pins */
+    @keyframes pinPulse {
+      0% { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(2.3); opacity: 0; }
+    }
+    .map-pin-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pinPulse 2s ease-out infinite;
+    }
+    .map-pin-group { cursor: pointer; }
+    .map-pin-group:hover .map-pin-core { fill: #f8da7c; stroke: #ffffff; }
+
+    /* Progress Bar Smooth Transition */
+    .bar-fill { transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Toast */
+    @keyframes toastRise {
+      0% { transform: translate(-50%, 14px); opacity: 0; }
+      14% { transform: translate(-50%, 0); opacity: 1; }
+      86% { transform: translate(-50%, 0); opacity: 1; }
+      100% { transform: translate(-50%, -10px); opacity: 0; }
+    }
+    .toast-anim { animation: toastRise 2.4s ease forwards; }
+
+    .scroll-box { max-height: 540px; overflow-y: auto; padding-right: 6px; }
+  </style>
+</head>
+<body>
+  <!-- Ambient Starry Sky & Confetti FX Canvases -->
+  <canvas id="sky-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+  <div class="aurora"></div>
+
+  <!-- Layered Central Mountain Range & Coastal Range Silhouettes -->
+  <svg class="mountain-layer" viewBox="0 0 1440 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,155 L95,112 L210,136 L345,68 L480,118 L630,52 L775,114 L925,62 L1085,118 L1245,74 L1365,120 L1440,108 L1440,220 L0,220 Z" fill="rgba(12, 28, 50, 0.62)"/>
+    <path d="M0,180 L165,138 L315,162 L475,122 L620,158 L780,108 L930,155 L1110,126 L1270,162 L1440,134 L1440,220 L0,220 Z" fill="rgba(6, 15, 29, 0.92)"/>
+  </svg>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- Main Shell -->
+  <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-7">
+
+    <!-- Top Utility Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gold/40 bg-midnight/75 backdrop-blur-md text-[11px] sm:text-xs font-bold tracking-wider text-gold">
+        <span>🌿</span>
+        <span>HUALIEN FOOD &amp; AGRI-KNOWLEDGE QUEST</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Badges Showcase Button -->
+        <button type="button" onclick="openProfileModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/80 border border-gold/40 text-gold text-xs font-bold hover:bg-gold/15 transition-all cursor-pointer">
+          <span>🏆</span>
+          <span id="btn-badges-lbl">徽章</span>
+          <span id="top-badge-count" class="px-1.5 py-0.5 rounded-full bg-gold text-midnight text-[10px] font-extrabold leading-none">0/6</span>
+        </button>
+
+        <!-- 3-Language Segmented Toggle -->
+        <div class="inline-flex p-0.5 rounded-full bg-slate-900/85 border border-slate-700/80">
+          <button type="button" id="lang-zh" onclick="setLanguage('zh')" class="px-2.5 py-1 rounded-full text-xs font-bold transition-all bg-gold text-midnight cursor-pointer">繁中</button>
+          <button type="button" id="lang-th" onclick="setLanguage('th')" class="px-2.5 py-1 rounded-full text-xs font-bold transition-all text-slate-300 hover:text-white cursor-pointer">ไทย</button>
+          <button type="button" id="lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-full text-xs font-bold transition-all text-slate-300 hover:text-white cursor-pointer">EN</button>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button type="button" onclick="toggleSound()" class="p-2 rounded-full bg-slate-900/85 border border-slate-700/80 text-slate-200 hover:border-teal/60 hover:text-teal transition-all cursor-pointer" title="Toggle Sound">
+          <svg id="sound-on-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-off-icon" class="w-4 h-4 hidden text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Header & Player Profile Bar -->
+    <header class="text-center mb-5">
+      <h1 id="app-title" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_20px_rgba(229,185,76,0.28)]">
+        花蓮午餐與在地食農知識庫
+      </h1>
+      <p id="app-subtitle" class="mt-1.5 text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto">
+        結合星空扭蛋抽籤、互動風土探索地圖、食材圖鑑與食農挑戰的沉浸式學習之旅
+      </p>
+
+      <!-- Profile / Progression Card -->
+      <div class="mt-4 glass-panel rounded-2xl p-3.5 sm:px-5 max-w-4xl mx-auto">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-[210px] flex-1">
+            <div id="rank-icon" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold/25 to-teal/15 border border-gold/50 flex items-center justify-center text-2xl shrink-0">🌱</div>
+            <div class="text-left flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span id="rank-title" class="text-sm sm:text-base font-extrabold text-white truncate">初階食農探險家</span>
+                <span class="text-xs font-bold text-gold whitespace-nowrap"><span id="xp-value">0</span> XP</span>
+              </div>
+              <div class="mt-1.5 h-2 w-full rounded-full bg-slate-800/95 overflow-hidden border border-slate-700/60">
+                <div id="xp-bar" class="bar-fill h-full rounded-full bg-gradient-to-r from-gold via-amber-300 to-teal" style="width: 0%"></div>
+              </div>
+              <div id="xp-next-label" class="mt-0.5 text-[10px] text-slate-400">距離下一階還需 100 XP</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 w-full sm:w-auto">
+            <div class="px-3 py-1.5 rounded-xl bg-slate-900/65 border border-slate-700/60 text-center">
+              <div id="lbl-dishes-col" class="text-[10px] text-slate-400">美食圖鑑</div>
+              <div class="text-xs sm:text-sm font-extrabold text-gold"><span id="cnt-dishes">0</span>/10</div>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-slate-900/65 border border-slate-700/60 text-center">
+              <div id="lbl-ing-col" class="text-[10px] text-slate-400">食材解鎖</div>
+              <div class="text-xs sm:text-sm font-extrabold text-teal"><span id="cnt-ing">0</span>/6</div>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-slate-900/65 border border-slate-700/60 text-center">
+              <div id="lbl-map-col" class="text-[10px] text-slate-400">地圖足跡</div>
+              <div class="text-xs sm:text-sm font-extrabold text-sky-400"><span id="cnt-map">0</span>/6</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4-Tab Navigation -->
+    <nav class="glass-panel rounded-2xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-5 max-w-3xl mx-auto">
+      <button type="button" onclick="switchTab('draw')" id="tab-draw" class="tab-btn active py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-200 transition-all cursor-pointer">
+        <span>🎰</span><span id="tab-draw-text">午餐抽籤</span>
+      </button>
+      <button type="button" onclick="switchTab('map')" id="tab-map" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-200 hover:bg-white/5 transition-all cursor-pointer">
+        <span>🗺️</span><span id="tab-map-text">探索地圖</span>
+      </button>
+      <button type="button" onclick="switchTab('dex')" id="tab-dex" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-200 hover:bg-white/5 transition-all cursor-pointer">
+        <span>📚</span><span id="tab-dex-text">食材圖鑑</span>
+      </button>
+      <button type="button" onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-200 hover:bg-white/5 transition-all cursor-pointer">
+        <span>⚔️</span><span id="tab-quiz-text">食農挑戰</span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: STARLIGHT LUNCH GACHA ==================== -->
+    <section id="panel-draw" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 max-w-3xl mx-auto">
+        <div id="category-bar" class="flex flex-wrap items-center gap-1.5"></div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal/10 border border-teal/35 text-teal text-xs font-semibold">
+          <span>✨</span>
+          <span id="lucky-mood-lbl">今日幸運關鍵字：縱谷微風</span>
+        </div>
+      </div>
+
+      <!-- Gacha / 3D Flippable Card Stage -->
+      <div class="relative max-w-3xl mx-auto">
+        <!-- Spinning Overlay -->
+        <div id="gacha-overlay" class="hidden absolute inset-0 z-20 rounded-3xl glass-panel flex flex-col items-center justify-center text-center p-6 border border-gold/50">
+          <div class="w-24 h-24 rounded-full bg-gradient-to-br from-gold/30 to-teal/20 border-2 border-gold flex items-center justify-center text-5xl capsule-spinning shadow-[0_0_40px_rgba(229,185,76,0.4)]">
+            🔮
+          </div>
+          <div id="gacha-spin-name" class="mt-4 text-xl sm:text-2xl font-extrabold text-gold">...</div>
+          <div class="mt-1 text-xs tracking-[0.22em] text-slate-300 uppercase">STARLIGHT GACHA SPINNING</div>
+        </div>
+
+        <div id="burst-container" class="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-3xl"></div>
+
+        <!-- 3D Flip Scene -->
+        <div class="flip-scene">
+          <div id="dish-flip-card" class="flip-card">
+            <!-- FRONT FACE -->
+            <div class="flip-face glass-panel rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+              <div class="absolute top-0 right-0 w-44 h-44 bg-gradient-to-bl from-gold/10 to-transparent rounded-bl-full pointer-events-none"></div>
+
+              <div class="flex flex-col sm:flex-row items-center gap-5 mb-5">
+                <div class="relative shrink-0">
+                  <div id="dish-emblem" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-gold/60 bg-gradient-to-br from-gold/15 to-teal/10 flex items-center justify-center text-5xl shadow-[0_0_32px_rgba(229,185,76,0.22)] float-slow">
+                    🍜
+                  </div>
+                  <div class="absolute -bottom-2 -right-2 w-11 h-11 rounded-full bg-midnight border border-emerald-400/60 flex items-center justify-center shadow-lg">
+                    <div class="text-center leading-none">
+                      <div class="text-[8px] text-emerald-300 font-bold">ECO</div>
+                      <div id="dish-eco-grade" class="text-xs font-extrabold text-white">A+</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-center sm:text-left flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1.5">
+                    <span id="draw-status" class="text-[11px] font-extrabold tracking-[0.2em] text-gold uppercase">READY TO SPIN</span>
+                    <span id="dish-new-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-[10px] font-extrabold">NEW +25 XP</span>
+                  </div>
+                  <h2 id="dish-name" class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">今天想探索哪道花蓮料理？</h2>
+                  <p id="dish-tagline" class="mt-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed">按下星空扭蛋按鈕，抽出一道充滿風土故事的花蓮美味！</p>
+                  <div class="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs">
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-800/80 border border-slate-600/70 text-slate-200">📍 <span id="dish-location">花蓮市區 / 介仁周邊</span></span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-gold/15 border border-gold/35 text-gold font-semibold">💰 <span id="dish-price">$65 – $280</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 211 Nutrition Bars -->
+              <div class="rounded-2xl bg-slate-900/60 border border-slate-700/60 p-4 space-y-2.5 mb-4">
+                <div class="flex items-center justify-between text-xs font-bold mb-1">
+                  <span id="lbl-211" class="text-teal flex items-center gap-1.5"><span>🥗</span><span>211 餐盤營養分析</span></span>
+                  <span id="dish-kcal" class="text-slate-400 font-semibold">-- kcal</span>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1"><span id="lbl-carbs" class="text-slate-300">能量碳水</span><span id="val-carbs" class="text-gold font-bold">--%</span></div>
+                  <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="bar-carbs" class="bar-fill h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300" style="width:0%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1"><span id="lbl-protein" class="text-slate-300">優質蛋白</span><span id="val-protein" class="text-teal font-bold">--%</span></div>
+                  <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="bar-protein" class="bar-fill h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-300" style="width:0%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1"><span id="lbl-fiber" class="text-slate-300">膳食纖維</span><span id="val-fiber" class="text-sky-400 font-bold">--%</span></div>
+                  <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div id="bar-fiber" class="bar-fill h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-300" style="width:0%"></div></div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end">
+                <button type="button" onclick="flipDishCard()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal/15 border border-teal/40 text-teal text-xs font-bold hover:bg-teal/25 transition-all cursor-pointer">
+                  <span>🔄</span><span id="btn-flip-front">翻看產地故事與營養師建議</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- BACK FACE -->
+            <div class="flip-face flip-back glass-panel rounded-3xl p-5 sm:p-7 flex flex-col justify-between border border-teal/45">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-700/60">
+                  <div class="text-sm sm:text-base font-extrabold text-teal flex items-center gap-2">
+                    <span>🌾</span><span id="back-story-heading">產地到餐桌旅程</span>
+                  </div>
+                  <button type="button" onclick="flipDishCard()" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-slate-200 hover:border-gold cursor-pointer">
+                    ↩ <span id="btn-flip-back">翻回正面</span>
+                  </button>
+                </div>
+
+                <div class="rounded-2xl bg-teal/10 border border-teal/35 p-4 mb-3.5">
+                  <div id="terroir-title" class="text-xs sm:text-sm font-bold text-teal mb-1">花蓮縱谷純淨農產</div>
+                  <p id="terroir-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    花蓮擁有中央山脈與海岸山脈夾峙的潔淨水源與太平洋黑潮漁場，孕育出多元且低碳足跡的在地食材。
+                  </p>
+                </div>
+
+                <div class="rounded-2xl bg-gold/10 border border-gold/35 p-4 mb-3.5">
+                  <div id="tip-title" class="text-xs sm:text-sm font-bold text-gold mb-1">💡 營養師搭配建議</div>
+                  <p id="tip-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    選擇餐點時可參考「211 餐盤原則」（2 份蔬菜、1 份蛋白質、1 份全穀雜糧），讓下午精神更集中！
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-2 text-xs text-slate-300">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold" id="back-food-miles">🌍 食物里程：低碳在地</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Draw Action Button -->
+      <div class="max-w-3xl mx-auto">
+        <button type="button" id="btn-draw" onclick="startGachaDraw()" class="btn-gold w-full py-4 rounded-2xl text-base sm:text-lg font-extrabold flex items-center justify-center gap-2 cursor-pointer">
+          <span>🎰</span><span id="btn-draw-text">啟動星空扭蛋抽籤</span>
+        </button>
+      </div>
+
+      <!-- Recent History Chips -->
+      <div id="recent-history-wrap" class="hidden max-w-3xl mx-auto flex-wrap items-center gap-2 text-xs">
+        <span id="lbl-recent" class="text-slate-400 font-semibold">最近抽中：</span>
+        <div id="recent-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Collected Dish Log -->
+      <div class="glass-panel rounded-2xl p-4 max-w-3xl mx-auto">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+            <span>📒</span><span id="lbl-collection">美食蒐集冊</span>
+            <span class="text-gold font-extrabold" id="log-count">(0/10)</span>
+          </div>
+        </div>
+        <div id="dish-log-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: INTERACTIVE HUALIEN MAP ==================== -->
+    <section id="panel-map" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 id="map-heading" class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                <span>🗺️</span><span>花蓮食農探索地圖</span>
+              </h2>
+              <p id="map-sub" class="text-xs text-slate-400">點擊發光地標，探索北中南特色物產 (+20 XP / 處)</p>
+            </div>
+            <span id="map-progress-pill" class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-300 text-xs font-bold">0 / 6</span>
+          </div>
+
+          <div class="relative flex-1 flex items-center justify-center rounded-2xl bg-[#071324]/80 border border-slate-700/60 overflow-hidden p-2 min-h-[380px]">
+            <svg id="hualien-map-svg" viewBox="0 0 360 520" class="w-full max-w-[340px] h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="landGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#173854"/>
+                  <stop offset="50%" stop-color="#102941"/>
+                  <stop offset="100%" stop-color="#0b1f33"/>
+                </linearGradient>
+              </defs>
+              <text x="278" y="250" fill="rgba(45,212,191,0.45)" font-size="12" font-weight="700" transform="rotate(75, 278, 250)" letter-spacing="4">PACIFIC OCEAN</text>
+              <text x="24" y="260" fill="rgba(148,163,184,0.32)" font-size="11" font-weight="700" transform="rotate(-76, 24, 260)" letter-spacing="3">CENTRAL RANGE</text>
+              <path d="M185,22 L238,38 L250,95 L234,158 L220,235 L202,312 L182,395 L154,476 L112,492 L78,448 L90,378 L108,295 L126,210 L144,122 L152,48 Z"
+                    fill="url(#landGrad)" stroke="rgba(45,212,191,0.5)" stroke-width="2.2" />
+              <path d="M196,60 L185,155 L168,255 L146,365 L126,455" fill="none" stroke="rgba(229,185,76,0.22)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <polyline id="map-route-line" points="210,82 204,142 182,192 168,266 146,356 122,438"
+                        fill="none" stroke="rgba(229,185,76,0.65)" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>
+              <g id="map-pins-layer"></g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-5 flex flex-col justify-between" id="map-detail-card">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span id="map-region-badge" class="px-2.5 py-1 rounded-full bg-gold/15 border border-gold/40 text-gold text-xs font-bold">北部海域</span>
+              <span id="map-visit-status" class="text-xs font-bold text-slate-400">未探索</span>
+            </div>
+            <div class="flex items-center gap-3 mb-4">
+              <div id="map-region-icon" class="w-14 h-14 rounded-2xl bg-teal/15 border border-teal/40 flex items-center justify-center text-3xl shrink-0">🌊</div>
+              <div>
+                <h3 id="map-region-name" class="text-xl sm:text-2xl font-extrabold text-white">七星潭 · 新城</h3>
+                <p id="map-region-spec" class="text-xs sm:text-sm text-teal font-semibold mt-0.5">定置網漁獲（鬼頭刀／鰹魚）</p>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="rounded-2xl bg-slate-900/65 border border-slate-700/60 p-3.5">
+                <div id="map-lbl-geo" class="text-[11px] text-slate-400 font-bold mb-1">地理風土</div>
+                <p id="map-region-geo" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+              </div>
+              <div class="rounded-2xl bg-gold/10 border border-gold/30 p-3.5">
+                <div id="map-lbl-season" class="text-[11px] text-gold font-bold mb-1">最佳盛產季</div>
+                <p id="map-region-season" class="text-xs sm:text-sm text-slate-100 font-semibold"></p>
+              </div>
+              <div class="rounded-2xl bg-teal/10 border border-teal/30 p-3.5">
+                <div id="map-lbl-eco" class="text-[11px] text-teal font-bold mb-1">🌍 永續亮點</div>
+                <p id="map-region-eco" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+              </div>
+              <div class="rounded-2xl bg-sky-500/10 border border-sky-400/30 p-3.5">
+                <div id="map-lbl-dish" class="text-[11px] text-sky-300 font-bold mb-1">🍽️ 推薦料理</div>
+                <p id="map-region-dish" class="text-xs sm:text-sm text-white font-semibold"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between text-xs text-slate-400">
+            <span id="map-hint-bottom">點擊左側其他地標繼續旅行</span>
+            <button type="button" onclick="cycleNextMapRegion()" class="text-gold font-bold hover:underline cursor-pointer" id="btn-next-pin">下一個地標 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: INGREDIENT ENCYCLOPEDIA ==================== -->
+    <section id="panel-dex" class="hidden">
+      <div class="glass-panel rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-700/60">
+          <p id="dex-hint" class="text-xs sm:text-sm text-gold font-semibold">💡 點擊食材卡片閱讀詳細營養與小知識，並標記已學習 (+30 XP / 張)</p>
+          <span id="dex-progress-pill" class="px-3 py-1 rounded-full bg-teal/15 border border-teal/40 text-teal text-xs font-bold">0 / 6</span>
+        </div>
+        <div id="dex-grid" class="scroll-box grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TIMED AGRI-QUIZ ==================== -->
+    <section id="panel-quiz" class="hidden">
+      <div class="glass-panel rounded-3xl p-5 sm:p-7 max-w-3xl mx-auto">
+        <div id="quiz-active">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <div class="relative w-12 h-12 flex items-center justify-center">
+                <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
+                  <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(51,65,85,0.8)" stroke-width="4"/>
+                  <circle id="timer-ring" cx="22" cy="22" r="18" fill="none" stroke="#e5b94c" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.9s linear, stroke 0.3s;"/>
+                </svg>
+                <span id="timer-num" class="absolute text-sm font-extrabold text-white">15</span>
+              </div>
+              <div>
+                <div id="quiz-progress-text" class="text-xs sm:text-sm font-extrabold text-gold">第 1 題 / 共 8 題</div>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <span id="combo-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-extrabold">🔥 x2</span>
+                  <span class="text-xs text-slate-300"><span id="lbl-score">得分</span>: <strong id="quiz-score" class="text-white">0</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-5050" onclick="useFiftyFifty()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 border border-teal/40 text-teal text-xs font-bold hover:bg-teal/15 disabled:opacity-35 disabled:cursor-not-allowed transition-all cursor-pointer">
+                50/50
+              </button>
+              <button type="button" id="btn-skip" onclick="useSkip()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 border border-gold/40 text-gold text-xs font-bold hover:bg-gold/15 disabled:opacity-35 disabled:cursor-not-allowed transition-all cursor-pointer">
+                ⏭ <span id="lbl-skip">換一題</span>
+              </button>
+            </div>
+          </div>
+
+          <h3 id="quiz-question" class="text-base sm:text-xl font-bold text-white leading-relaxed mb-5"></h3>
+          <div id="quiz-options" class="space-y-3"></div>
+
+          <div id="quiz-feedback" class="hidden mt-5 rounded-2xl border p-4">
+            <div id="feedback-title" class="text-sm font-extrabold mb-1"></div>
+            <p id="feedback-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            <div class="mt-4 flex justify-end">
+              <button type="button" onclick="nextQuestion()" id="btn-next-q" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">下一題 →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quiz-result" class="hidden text-center py-3">
+          <div id="result-emoji" class="text-6xl mb-2 float-slow">🏆</div>
+          <div class="text-xs font-extrabold tracking-[0.2em] text-gold uppercase">CHALLENGE COMPLETE</div>
+          <h3 id="result-rank" class="mt-1 text-2xl sm:text-3xl font-extrabold text-white">花蓮食農大師</h3>
+          <p id="result-summary" class="mt-1.5 text-xs sm:text-sm text-slate-300 max-w-md mx-auto"></p>
+
+          <div class="grid grid-cols-3 gap-3 max-w-md mx-auto my-5">
+            <div class="rounded-2xl bg-slate-900/70 border border-slate-700 p-3">
+              <div id="res-lbl-score" class="text-[11px] text-slate-400">答對題數</div>
+              <div id="res-score" class="text-xl font-extrabold text-gold mt-0.5">8/8</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/70 border border-slate-700 p-3">
+              <div id="res-lbl-acc" class="text-[11px] text-slate-400">正確率</div>
+              <div id="res-acc" class="text-xl font-extrabold text-teal mt-0.5">100%</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/70 border border-slate-700 p-3">
+              <div id="res-lbl-xp" class="text-[11px] text-slate-400">獲得積分</div>
+              <div id="res-xp" class="text-xl font-extrabold text-sky-400 mt-0.5">+160</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button type="button" onclick="copyQuizSummary()" id="btn-share-res" class="px-5 py-3 rounded-2xl bg-slate-800 border border-teal/40 text-teal text-sm font-bold hover:bg-teal/15 transition-all cursor-pointer">
+              📋 複製成績摘要
+            </button>
+            <button type="button" onclick="restartQuiz()" id="btn-retry-quiz" class="btn-gold px-7 py-3 rounded-2xl text-sm font-extrabold cursor-pointer">
+              再挑戰一次
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-8 text-center text-[11px] text-slate-400 pb-4">
+      <span id="footer-text">花蓮在地食農教育互動專題 · Starry Hualien Quest Edition</span>
+    </footer>
+  </div>
+
+  <!-- Ingredient Detail Modal -->
+  <div id="ing-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="closeIngModal()">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-teal/45 relative anim-pop" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeIngModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+      <div class="flex items-center gap-3.5 mb-4">
+        <div id="modal-icon" class="w-16 h-16 rounded-2xl bg-teal/15 border border-teal/45 flex items-center justify-center shrink-0"></div>
+        <div>
+          <h3 id="modal-title" class="text-lg font-extrabold text-white"></h3>
+          <div class="flex flex-wrap gap-1.5 mt-1">
+            <span id="modal-origin" class="px-2 py-0.5 rounded-md bg-gold/15 border border-gold/30 text-gold text-[10px] font-bold"></span>
+            <span id="modal-season" class="px-2 py-0.5 rounded-md bg-teal/15 border border-teal/30 text-teal text-[10px] font-bold"></span>
+          </div>
+        </div>
+      </div>
+      <p id="modal-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4"></p>
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-700/60 p-3.5 mb-3.5 space-y-2" id="modal-bars"></div>
+      <div class="rounded-2xl bg-gold/10 border border-gold/30 p-3 mb-4">
+        <div id="modal-lbl-fact" class="text-xs font-bold text-gold mb-1">💡 食農小知識</div>
+        <p id="modal-fact" class="text-xs text-slate-200 leading-relaxed"></p>
+      </div>
+      <button type="button" id="modal-learn-btn" onclick="markIngredientLearned()" class="btn-gold w-full py-3 rounded-xl text-sm font-extrabold cursor-pointer">
+        ✅ 標記已學習 (+30 XP)
+      </button>
+    </div>
+  </div>
+
+  <!-- Profile & Badges Modal -->
+  <div id="profile-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" onclick="closeProfileModal()">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 border border-gold/45 relative anim-pop" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeProfileModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">✕</button>
+      <h3 id="modal-badges-title" class="text-xl font-extrabold text-white mb-1 flex items-center gap-2"><span>🏆</span><span>成就徽章展示櫃</span></h3>
+      <p id="modal-badges-sub" class="text-xs text-slate-400 mb-4">完成探索任務，解鎖全部 6 枚花蓮食農專屬徽章！</p>
+      <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5"></div>
+      <div class="pt-3 border-t border-slate-700/60 flex items-center justify-between">
+        <span id="reset-hint" class="text-[11px] text-slate-400">進度已自動儲存於本機</span>
+        <button type="button" onclick="resetProgress()" id="btn-reset-data" class="px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-400/40 text-rose-300 text-xs font-bold hover:bg-rose-500/25 transition-all cursor-pointer">
+          重置進度
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & PERSISTENCE ====================
+    const STORAGE_KEY = 'hualien_quest_v3';
+    const QUIZ_TIME_LIMIT = 15;
+
+    let state = {
+      lang: 'zh',
+      sound: true,
+      xp: 0,
+      collectedDishes: [],
+      recentDishes: [],
+      learnedIngs: [],
+      visitedRegions: [],
+      badges: [],
+      quizBestScore: 0,
+    };
+
+    let currentTab = 'draw';
+    let currentCategory = 'all';
+    let currentDish = null;
+    let isDrawing = false;
+    let activeIngId = null;
+    let activeMapId = 'qixingtan';
+    let resetConfirmStep = false;
+
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizCombo = 0;
+    let quizEarnedXP = 0;
+    let quizLocked = false;
+    let used5050 = false;
+    let usedSkip = false;
+    let timerSec = QUIZ_TIME_LIMIT;
+    let timerHandle = null;
+
+    let audioCtx = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state = { ...state, ...parsed };
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // ==================== TRANSLATIONS ====================
+    const UI = {
+      zh: {
+        title: '花蓮午餐與在地食農知識庫',
+        subtitle: '結合星空扭蛋抽籤、互動風土探索地圖、食材圖鑑與食農挑戰的沉浸式學習之旅',
+        badgesBtn: '徽章',
+        ranks: [
+          { min: 0, icon: '🌱', name: '初階食農探險家' },
+          { min: 100, icon: '🌿', name: '縱谷尋味達人' },
+          { min: 250, icon: '🛡️', name: '洄瀾風土騎士' },
+          { min: 450, icon: '👑', name: '花蓮食農大師' },
+        ],
+        xpNext: (n) => `距離下一階還需 ${n} XP`,
+        xpMax: '已達最高成就等級！',
+        lblDishes: '美食圖鑑',
+        lblIng: '食材解鎖',
+        lblMap: '地圖足跡',
+        tabDraw: '午餐抽籤',
+        tabMap: '探索地圖',
+        tabDex: '食材圖鑑',
+        tabQuiz: '食農挑戰',
+        cats: { all: '全部隨機', street: '在地小吃', noodle: '麵食飯類', light: '異國輕食' },
+        luckyMoods: ['縱谷微風', '太平洋晨光', '蜜香午後', '洄瀾星空'],
+        readySpin: 'READY TO SPIN',
+        picked: 'STARLIGHT PICK',
+        defaultDish: '今天想探索哪道花蓮料理？',
+        defaultTagline: '按下星空扭蛋按鈕，抽出一道充滿風土故事的花蓮美味！',
+        lbl211: '211 餐盤營養分析',
+        carbs: '能量碳水', protein: '優質蛋白', fiber: '膳食纖維',
+        btnFlipFront: '翻看產地故事與營養師建議',
+        btnFlipBack: '翻回正面',
+        backStory: '產地到餐桌旅程',
+        tipTitle: '💡 營養師搭配建議',
+        btnDraw: '啟動星空扭蛋抽籤',
+        btnDrawing: '星空扭蛋旋轉中...',
+        lblRecent: '最近抽中：',
+        collection: '美食蒐集冊',
+        mapHeading: '花蓮食農探索地圖',
+        mapSub: '點擊發光地標，探索北中南特色物產 (+20 XP / 處)',
+        mapGeo: '地理風土', mapSeason: '最佳盛產季', mapEco: '🌍 永續亮點', mapDish: '🍽️ 推薦料理',
+        mapVisited: '✅ 已探索', mapUnvisited: '未探索',
+        mapHintBottom: '點擊左側其他地標繼續旅行',
+        nextPin: '下一個地標 →',
+        dexHint: '💡 點擊食材卡片閱讀詳細營養與小知識，並標記已學習 (+30 XP / 張)',
+        btnLearn: '✅ 標記已學習 (+30 XP)',
+        btnLearned: '已納入你的食農知識庫 ✓',
+        modalFact: '💡 食農小知識',
+        quizProgress: (i, t) => `第 ${i} 題 / 共 ${t} 題`,
+        scoreLbl: '得分',
+        skipLbl: '換一題',
+        correctTitle: (b) => `✅ 答對了！${b > 0 ? `(極速獎勵 +${b} XP)` : '(+15 XP)'}`,
+        wrongTitle: '❌ 再接再厲！來看解析：',
+        timeUpTitle: '⏰ 時間到！來看解析：',
+        nextBtn: '下一題 →', finishBtn: '查看成績 →',
+        resScore: '答對題數', resAcc: '正確率', resXp: '獲得積分',
+        shareBtn: '📋 複製成績摘要', retryBtn: '再挑戰一次',
+        copiedToast: '已複製成績摘要到剪貼簿！',
+        badgesTitle: '成就徽章展示櫃',
+        badgesSub: '完成探索任務，解鎖全部 6 枚花蓮食農專屬徽章！',
+        resetHint: '進度已自動儲存於本機',
+        resetBtn: '重置進度', resetConfirm: '再點一次確認重置',
+        resetDone: '已重置所有探索進度',
+        footer: '花蓮在地食農教育互動專題 · Starry Hualien Quest Edition',
+      },
+      th: {
+        title: 'คลังอาหารกลางวันและความรู้เกษตรฮวาเหลียน',
+        subtitle: 'ผจญภัยเรียนรู้วัฒนธรรมอาหารท้องถิ่นผ่านกาชาปองดวงดาว แผนที่อินเทอร์แอคทีฟ สารานุกรม และควิซจับเวลา',
+        badgesBtn: 'เหรียญตรา',
+        ranks: [
+          { min: 0, icon: '🌱', name: 'นักสำรวจเกษตรฝึกหัด' },
+          { min: 100, icon: '🌿', name: 'ผู้เชี่ยวชาญรสชาติแห่งหุบเขา' },
+          { min: 250, icon: '🛡️', name: 'อัศวินแห่งผืนดินฮวาเหลียน' },
+          { min: 450, icon: '👑', name: 'ปรมาจารย์อาหารฮวาเหลียน' },
+        ],
+        xpNext: (n) => `อีก ${n} XP เพื่อเลื่อนระดับ`,
+        xpMax: 'ถึงระดับสูงสุดแล้ว!',
+        lblDishes: 'คอลเลกชันเมนู',
+        lblIng: 'ปลดล็อกวัตถุดิบ',
+        lblMap: 'รอยเท้าแผนที่',
+        tabDraw: 'สุ่มมื้อเที่ยง',
+        tabMap: 'แผนที่สำรวจ',
+        tabDex: 'สารานุกรม',
+        tabQuiz: 'ท้าทายความรู้',
+        cats: { all: 'สุ่มทั้งหมด', street: 'สตรีทฟู้ด', noodle: 'เส้นและข้าว', light: 'อาหารเบาๆ' },
+        luckyMoods: ['สายลมแห่งหุบเขา', 'แสงเช้าแปซิฟิก', 'บ่ายกลิ่นน้ำผึ้ง', 'ราตรีประดับดาว'],
+        readySpin: 'READY TO SPIN',
+        picked: 'STARLIGHT PICK',
+        defaultDish: 'วันนี้จะลองเมนูฮวาเหลียนไหนดี?',
+        defaultTagline: 'กดปุ่มกาชาปองดวงดาวเพื่อสุ่มเมนูท้องถิ่นและอ่านเรื่องราวที่มา!',
+        lbl211: 'วิเคราะห์โภชนาการจาน 211',
+        carbs: 'คาร์โบไฮเดรต', protein: 'โปรตีนคุณภาพ', fiber: 'ใยอาหาร',
+        btnFlipFront: 'พลิกดูเรื่องราววัตถุดิบและคำแนะนำ',
+        btnFlipBack: 'พลิกกลับด้านหน้า',
+        backStory: 'การเดินทางจากฟาร์มสู่โต๊ะอาหาร',
+        tipTitle: '💡 คำแนะนำจากนักโภชนาการ',
+        btnDraw: 'หมุนกาชาปองดวงดาว',
+        btnDrawing: 'กำลังหมุนกาชาปอง...',
+        lblRecent: 'สุ่มล่าสุด:',
+        collection: 'สมุดสะสมเมนู',
+        mapHeading: 'แผนที่สำรวจเกษตรฮวาเหลียน',
+        mapSub: 'แตะหมุดเรืองแสงเพื่อสำรวจของดีเหนือจรดใต้ (+20 XP / จุด)',
+        mapGeo: 'ภูมิศาสตร์และท้องถิ่น', mapSeason: 'ฤดูกาลที่ดีที่สุด', mapEco: '🌍 จุดเด่นความยั่งยืน', mapDish: '🍽️ เมนูแนะนำ',
+        mapVisited: '✅ สำรวจแล้ว', mapUnvisited: 'ยังไม่สำรวจ',
+        mapHintBottom: 'แตะหมุดอื่นทางซ้ายเพื่อเดินทางต่อ',
+        nextPin: 'หมุดถัดไป →',
+        dexHint: '💡 แตะการ์ดเพื่อดูกราฟโภชนาการและเกร็ดความรู้ พร้อมกดเรียนรู้ (+30 XP)',
+        btnLearn: '✅ บันทึกว่าเรียนรู้แล้ว (+30 XP)',
+        btnLearned: 'อยู่ในคลังความรู้ของคุณแล้ว ✓',
+        modalFact: '💡 เกร็ดความรู้เกษตรและอาหาร',
+        quizProgress: (i, t) => `ข้อที่ ${i} / จาก ${t} ข้อ`,
+        scoreLbl: 'คะแนน',
+        skipLbl: 'ข้ามข้อ',
+        correctTitle: (b) => `✅ ตอบถูก! ${b > 0 ? `(โบนัสความเร็ว +${b} XP)` : '(+15 XP)'}`,
+        wrongTitle: '❌ ยังไม่ถูก! มาดูคำอธิบายกัน:',
+        timeUpTitle: '⏰ หมดเวลา! มาดูคำอธิบายกัน:',
+        nextBtn: 'ข้อถัดไป →', finishBtn: 'ดูผลคะแนน →',
+        resScore: 'ตอบถูก', resAcc: 'ความแม่นยำ', resXp: 'XP ที่ได้รับ',
+        shareBtn: '📋 คัดลอกสรุปผล', retryBtn: 'ท้าทายอีกครั้ง',
+        copiedToast: 'คัดลอกสรุปผลคะแนนแล้ว!',
+        badgesTitle: 'ตู้โชว์เหรียญตราความสำเร็จ',
+        badgesSub: 'ทำภารกิจสำรวจให้ครบเพื่อปลดล็อกเหรียญตราทั้ง 6 แบบ!',
+        resetHint: 'ความคืบหน้าบันทึกอัตโนมัติในเครื่อง',
+        resetBtn: 'รีเซ็ตข้อมูล', resetConfirm: 'กดอีกครั้งเพื่อยืนยัน',
+        resetDone: 'รีเซ็ตความคืบหน้าทั้งหมดแล้ว',
+        footer: 'โปรเจกต์เรียนรู้เกษตรและอาหารฮวาเหลียน · Starry Hualien Quest Edition',
+      },
+      en: {
+        title: 'Hualien Food & Agri-Knowledge Quest',
+        subtitle: 'An immersive culinary learning journey featuring Starlight Gacha, an interactive terroir map, ingredient encyclopedia, and timed food quiz',
+        badgesBtn: 'Badges',
+        ranks: [
+          { min: 0, icon: '🌱', name: 'Rookie Agri-Explorer' },
+          { min: 100, icon: '🌿', name: 'Valley Taste Seeker' },
+          { min: 250, icon: '🛡️', name: 'Hualien Terroir Knight' },
+          { min: 450, icon: '👑', name: 'Hualien Food Master' },
+        ],
+        xpNext: (n) => `${n} XP to next rank`,
+        xpMax: 'Max rank achieved!',
+        lblDishes: 'Dishes',
+        lblIng: 'Ingredients',
+        lblMap: 'Map Stops',
+        tabDraw: 'Lunch Gacha',
+        tabMap: 'Hualien Map',
+        tabDex: 'Ingredients',
+        tabQuiz: 'Food Quiz',
+        cats: { all: 'All Random', street: 'Local Snacks', noodle: 'Noodles & Rice', light: 'Global Light' },
+        luckyMoods: ['Valley Breeze', 'Pacific Dawn', 'Honey-Tea Afternoon', 'Starry Hualien'],
+        readySpin: 'READY TO SPIN',
+        picked: 'STARLIGHT PICK',
+        defaultDish: 'Which Hualien dish will you explore today?',
+        defaultTagline: 'Press the Starlight Gacha button to discover a local dish and its farm-to-table story!',
+        lbl211: '211 Plate Nutrition Analysis',
+        carbs: 'Carbs', protein: 'Protein', fiber: 'Fiber',
+        btnFlipFront: 'Flip for terroir story & nutrition tips',
+        btnFlipBack: 'Flip back to front',
+        backStory: 'Farm-to-Table Journey',
+        tipTitle: '💡 Nutritionist Pairing Tip',
+        btnDraw: 'Spin Starlight Gacha',
+        btnDrawing: 'Spinning Starlight Gacha...',
+        lblRecent: 'Recent picks:',
+        collection: 'Dish Collection',
+        mapHeading: 'Hualien Interactive Terroir Map',
+        mapSub: 'Click glowing pins to explore local specialties (+20 XP / zone)',
+        mapGeo: 'Climate & Terroir', mapSeason: 'Peak Season', mapEco: '🌍 Sustainability Highlight', mapDish: '🍽️ Recommended Dish',
+        mapVisited: '✅ Explored', mapUnvisited: 'Unexplored',
+        mapHintBottom: 'Click other pins on the left to keep exploring',
+        nextPin: 'Next Zone →',
+        dexHint: '💡 Click ingredient cards to view nutrition bars & trivia, and mark learned (+30 XP / card)',
+        btnLearn: '✅ Mark as Learned (+30 XP)',
+        btnLearned: 'Saved to your Knowledge Base ✓',
+        modalFact: '💡 Agri-Food Trivia',
+        quizProgress: (i, t) => `Question ${i} / ${t}`,
+        scoreLbl: 'Score',
+        skipLbl: 'Skip',
+        correctTitle: (b) => `✅ Correct! ${b > 0 ? `(Speed Bonus +${b} XP)` : '(+15 XP)'}`,
+        wrongTitle: '❌ Not quite! Here is why:',
+        timeUpTitle: '⏰ Time is up! Here is why:',
+        nextBtn: 'Next Question →', finishBtn: 'View Results →',
+        resScore: 'Correct', resAcc: 'Accuracy', resXp: 'XP Earned',
+        shareBtn: '📋 Copy Summary', retryBtn: 'Play Again',
+        copiedToast: 'Quiz summary copied to clipboard!',
+        badgesTitle: 'Achievement Badges',
+        badgesSub: 'Complete exploration quests to unlock all 6 Hualien badges!',
+        resetHint: 'Progress is auto-saved locally',
+        resetBtn: 'Reset Progress', resetConfirm: 'Click again to confirm',
+        resetDone: 'All progress has been reset',
+        footer: 'Hualien Local Agri-Food Interactive Quest · Starry Hualien Quest Edition',
+      },
+    };
+
+    // ==================== DATA: 10 DISHES ====================
+    const DISHES = [
+      { id:'bao', emoji:'🥟', category:'street', kcal:460, eco:'A', miles:{zh:'低碳在地 · 12km',th:'คาร์บอนต่ำ · 12km',en:'Low-carbon local · 12km'},
+        name:{zh:'公正包子與廟口紅茶',th:'ซาลาเปากงเจิ้ง & ชาแดงหน้าศาลเจ้า',en:'Gongzheng Baozi & Temple Black Tea'},
+        tagline:{zh:'皮Q多汁的花蓮經典排隊組合，搭配冰鎮古早味紅茶最對味。',th:'แป้งนุ่มไส้ฉ่ำคู่ชาแดงโบราณเย็นชื่นใจ',en:'Chewy, juicy steamed buns paired with chilled traditional black tea.'},
+        location:{zh:'花蓮市區（中山路）',th:'เมืองฮวาเหลียน (ถ.จงซาน)',en:'Hualien City (Zhongshan Rd.)'}, price:'$65 – $110',
+        terroirTitle:{zh:'花蓮在地溫體豬與茶葉',th:'หมูสดท้องถิ่นและใบชาฮวาเหลียน',en:'Local Fresh Pork & Tea Leaves'},
+        terroirDesc:{zh:'選用當日新鮮豬肉餡，搭配無添加香精的古早味紅茶，食物里程短、新鮮度高。',th:'ใช้หมูสดประจำวันคู่ชาแดงดั้งเดิม สดใหม่และระยะทางขนส่งสั้น',en:'Made with fresh daily pork filling and classic brewed black tea with very short food miles.'},
+        tip:{zh:'包子澱粉較高，建議加點燙青菜或無糖豆漿，平衡 211 餐盤！',th:'แนะนำเพิ่มผักลวกหรือน้ำเต้าหู้ไม่หวานเพื่อให้ได้สัดส่วน 211',en:'Baozi is carb-heavy—add blanched greens or unsweetened soy milk to balance the 211 plate.'},
+        carbs:72, protein:48, fiber:22 },
+      { id:'yuli', emoji:'🍜', category:'noodle', kcal:490, eco:'A', miles:{zh:'低碳在地 · 18km',th:'คาร์บอนต่ำ · 18km',en:'Low-carbon local · 18km'},
+        name:{zh:'玉里麵',th:'บะหมี่อวี้หลี่',en:'Yuli Noodles'},
+        tagline:{zh:'手工日曬油麵佐大骨高湯與油蔥酥，花蓮南區靈魂美食。',th:'บะหมี่ทำมือในน้ำซุปกระดูกหมูหอมเจียว',en:'Handmade sun-dried noodles with savory pork broth and crispy shallots.'},
+        location:{zh:'花蓮市區 / 玉里鎮',th:'เมืองฮวาเหลียน / อวี้หลี่',en:'Hualien City / Yuli Township'}, price:'$70 – $120',
+        terroirTitle:{zh:'玉里手作麵條與韭菜',th:'เส้นบะหมี่ทำมือและกุยช่ายอวี้หลี่',en:'Handmade Noodles & Local Chives'},
+        terroirDesc:{zh:'麵條 Q 彈不軟爛，搭配縱谷脆甜韭菜與豆芽，簡單卻充滿風土層次。',th:'เส้นเหนียวนุ่มกำลังดี เสิร์ฟพร้อมกุยช่ายและถั่วงอกกรอบหวาน',en:'Springy handmade noodles topped with crisp East Rift Valley chives and bean sprouts.'},
+        tip:{zh:'可加點嘴邊肉與燙地瓜葉，補足蛋白質與膳食纖維。',th:'สั่งเนื้อหมูตุ๋นและผักลวกเพิ่มเพื่อเติมโปรตีนและไฟเบอร์',en:'Add braised pork cheek and sweet potato leaves for extra protein and fiber.'},
+        carbs:68, protein:52, fiber:35 },
+      { id:'mahi', emoji:'🐟', category:'noodle', kcal:510, eco:'A+', miles:{zh:'極低碳永續漁獲 · 8km',th:'ประมงยั่งยืน · 8km',en:'Sustainable catch · 8km'},
+        name:{zh:'七星潭鬼頭刀魚排飯',th:'ข้าวหน้าปลาอีโต้มอญชี่ซิงถาน',en:'Qixingtan Mahi-Mahi Rice Bowl'},
+        tagline:{zh:'現撈太平洋鬼頭刀香煎金黃，肉質細嫩低脂高蛋白。',th:'ปลาอีโต้มอญสดจากแปซิฟิกทอดสีเหลืองทอง ไขมันต่ำโปรตีนสูง',en:'Pan-seared Pacific mahi-mahi—tender, lean, and rich in protein.'},
+        location:{zh:'七星潭 / 新城鄉',th:'ชี่ซิงถาน / ซินเฉิง',en:'Qixingtan / Xincheng'}, price:'$150 – $220',
+        terroirTitle:{zh:'七星潭永續定置網漁獲',th:'ประมงอวนประจำที่ชี่ซิงถาน',en:'Sustainable Set-Net Fishery'},
+        terroirDesc:{zh:'採用友善海洋的被動式定置網捕撈，富含 Omega-3 與 DHA。',th:'จับด้วยอวนประจำที่ที่เป็นมิตรต่อทะเล อุดมด้วย Omega-3 และ DHA',en:'Caught via eco-friendly passive set-nets, naturally rich in Omega-3 and DHA.'},
+        tip:{zh:'搭配花東糙米與海帶芽小菜，就是滿分護腦午餐！',th:'ทานคู่ข้าวกล้องและยำสาหร่าย เป็นมื้อเที่ยงบำรุงสมองที่ลงตัว',en:'Pair with brown rice and seaweed salad for a top-tier brain-boosting lunch.'},
+        carbs:54, protein:86, fiber:48 },
+      { id:'jian', emoji:'🍱', category:'noodle', kcal:440, eco:'A+', miles:{zh:'極低碳產地直送 · 6km',th:'ส่งตรงจากฟาร์ม · 6km',en:'Farm-to-table · 6km'},
+        name:{zh:'吉安芋頭龍鬚菜便當',th:'ข้าวกล่องเผือกจี๋อันและยอดฟักแม้ว',en:"Ji'an Taro & Longxucai Bento"},
+        tagline:{zh:'綿密檳榔心芋與清脆無毒龍鬚菜，集結吉安鄉農產精華。',th:'เผือกเนื้อนุ่มและยอดฟักแม้วปลอดสารจากจี๋อัน',en:"Creamy betel-nut taro paired with crisp pesticide-free chayote shoots (longxucai)."},
+        location:{zh:'吉安鄉 / 介仁周邊',th:'ตำบลจี๋อัน / ใกล้เจี้ยเหริน',en:"Ji'an Township / Near Jieren"}, price:'$95 – $140',
+        terroirTitle:{zh:'吉安鄉無毒雙寶農產',th:'สองผลผลิตปลอดสารแห่งจี๋อัน',en:"Ji'an Eco-Friendly Duo"},
+        terroirDesc:{zh:'龍鬚菜幾乎不需農藥，芋頭則提供慢釋放複合碳水化合物。',th:'ยอดฟักแม้วแทบไม่ใช้ยาฆ่าแมลง ส่วนเผือกให้พลังงานอิ่มนาน',en:'Longxucai thrives with virtually no pesticides, while taro delivers slow-release complex carbs.'},
+        tip:{zh:'再配一顆滷蛋或毛豆，蛋白質比例更完美！',th:'เพิ่มไข่พะโล้ 1 ฟองหรือถั่วแระญี่ปุ่นจะได้โปรตีนครบ',en:'Add a braised egg or edamame to complete your protein target.'},
+        carbs:58, protein:46, fiber:82 },
+      { id:'rice', emoji:'🍚', category:'noodle', kcal:540, eco:'A', miles:{zh:'縱谷有機直送 · 35km',th:'ออร์แกนิกจากหุบเขา · 35km',en:'Organic valley rice · 35km'},
+        name:{zh:'花東縱谷有機香米滷肉飯',th:'ข้าวหน้าหมูพะโล้ข้าวหอมออร์แกนิก',en:'Organic Fragrant Rice Braised Pork'},
+        tagline:{zh:'晶瑩飽滿的富里有機香米，淋上慢火細熬鹹香肉燥。',th:'ข้าวหอมฟู่หลี่เม็ดอวบอิ่มราดหมูพะโล้หอมกรุ่น',en:'Plump Fuli organic fragrant rice topped with slow-braised savory minced pork.'},
+        location:{zh:'花蓮市區 / 富里鄉',th:'เมืองฮวาเหลียน / ฟู่หลี่',en:'Hualien City / Fuli Township'}, price:'$65 – $105',
+        terroirTitle:{zh:'秀姑巒溪灌溉有機香米',th:'ข้าวหอมออร์แกนิกแม่น้ำซิวกูหลวน',en:'Xiuguluan River Organic Rice'},
+        terroirDesc:{zh:'花東縱谷日夜溫差大，孕育出 Q 彈且富含天然維生素 B 群的米粒。',th:'อุณหภูมิต่างกันระหว่างวัน-คืน ทำให้ข้าวนุ่มเด้งและมีวิตามิน B',en:'Wide day-night temperature swings yield bouncy grains rich in natural B vitamins.'},
+        tip:{zh:'選瘦肉比例高的肉燥並搭配兩份燙時蔬更清爽。',th:'สั่งหมูไม่ติดมันมากคู่ผักลวก 2 อย่างเพื่อลดไขมัน',en:'Choose leaner braised pork and add two sides of seasonal greens.'},
+        carbs:76, protein:50, fiber:30 },
+      { id:'sandwich', emoji:'🥪', category:'light', kcal:390, eco:'A', miles:{zh:'在地烘焙與茶葉 · 22km',th:'เบเกอรี่และชาท้องถิ่น · 22km',en:'Local bakery & tea · 22km'},
+        name:{zh:'瑞穗蜜香紅茶輕食三明治',th:'แซนด์วิชคู่ชาแดงกลิ่นน้ำผึ้งรุ่ยซุ่ย',en:'Ruisui Honey Tea & Chicken Sandwich'},
+        tagline:{zh:'全麥吐司夾嫩雞胸與生菜，佐一杯天然蜜香冰紅茶。',th:'ขนมปังโฮลวีทไส้อกไก่นุ่มกับผักสด คู่ชาแดงกลิ่นน้ำผึ้ง',en:'Whole-wheat chicken & greens sandwich paired with iced honey-scented black tea.'},
+        location:{zh:'介仁周邊 / 瑞穗鄉',th:'ใกล้เจี้ยเหริน / รุ่ยซุ่ย',en:'Near Jieren / Ruisui'}, price:'$120 – $175',
+        terroirTitle:{zh:'舞鶴無農藥蜜香紅茶',th:'ชาแดงกลิ่นน้ำผึ้งไร้สารเคมีอู่เฮ่อ',en:'Wuhe Pesticide-Free Honey Tea'},
+        terroirDesc:{zh:'經「小綠葉蟬」吸食著涎後產生天然蜂蜜果香，無糖最回甘。',th:'จักจั่นสีเขียวดูดน้ำเลี้ยงใบชา ทำให้เกิดกลิ่นหอมน้ำผึ้งธรรมชาติ',en:'Nibbled by green leafhoppers to create natural honey aroma—best enjoyed unsweetened.'},
+        tip:{zh:'下午有實驗或考試時的清爽首選，避免餐後嗜睡。',th:'เหมาะมากสำหรับวันที่มีเรียนหรือสอบบ่าย ช่วยลดอาการง่วง',en:'Ideal light lunch before afternoon labs or exams to avoid food coma.'},
+        carbs:48, protein:68, fiber:64 },
+      { id:'clam', emoji:'🍲', category:'noodle', kcal:410, eco:'A+', miles:{zh:'活水湧泉直送 · 16km',th:'น้ำพุธรรมชาติ · 16km',en:'Spring-water farmed · 16km'},
+        name:{zh:'壽豐黃金蜆湯麵',th:'บะหมี่น้ำซุปหอยตลับทองโซ่วเฟิง',en:'Shoufeng Golden Clam Noodle Soup'},
+        tagline:{zh:'活水湧泉養殖的飽滿黃金蜆，湯頭鮮美甘甜。',th:'หอยตลับทองเลี้ยงในน้ำแร่ไหลเวียน น้ำซุปหวานกลมกล่อม',en:'Spring-water raised golden clams in a naturally sweet, umami-rich broth.'},
+        location:{zh:'壽豐鄉 / 花蓮市區',th:'ตำบลโซ่วเฟิง / เมืองฮวาเหลียน',en:'Shoufeng / Hualien City'}, price:'$110 – $160',
+        terroirTitle:{zh:'壽豐活水黃金蜆',th:'หอยตลับทองน้ำใสโซ่วเฟิง',en:'Shoufeng Spring Golden Clams'},
+        terroirDesc:{zh:'木瓜溪潔淨活水養殖，富含優質蛋白與牛磺酸。',th:'เลี้ยงด้วยน้ำสะอาดจากลำธารมู่กวา อุดมด้วยทอรีนและโปรตีน',en:'Raised in pure Mugua River spring water, packed with taurine and quality protein.'},
+        tip:{zh:'熬夜趕報告後的首選，記得把蜆肉全部吃光喔！',th:'เหมาะสุดๆ หลังอดนอนทำรายงาน ควรกินเนื้อหอยให้หมด',en:'Great recovery meal after late-night study sessions—eat all the clams!'},
+        carbs:55, protein:72, fiber:38 },
+      { id:'onigiri', emoji:'🍙', category:'street', kcal:360, eco:'B+', miles:{zh:'山海雙拼 · 28km',th:'ภูเขาและทะเล · 28km',en:'Mountain & sea combo · 28km'},
+        name:{zh:'太平洋飛魚卵香腸飯糰',th:'โอนิกิริไส้กรอกไข่ปลาบินแปซิฟิก',en:'Flying Fish Roe Sausage Onigiri'},
+        tagline:{zh:'波滋波滋飛魚卵配炭烤香氣，方便攜帶的在地能量球。',th:'ข้าวปั้นไส้กรอกไข่ปลาบินกรุบกรอบ พกพาสะดวก',en:'Popping flying fish roe with smoky sausage wrapped in fragrant valley rice.'},
+        location:{zh:'花蓮市區 / 東大門周邊',th:'เมืองฮวาเหลียน / ใกล้ตลาดตงต้าเหมิน',en:'Hualien City / Dongdamen'}, price:'$65 – $95',
+        terroirTitle:{zh:'東部海域飛魚卵與縱谷米',th:'ไข่ปลาบินและข้าวหุบเขา',en:'East Coast Roe & Valley Rice'},
+        terroirDesc:{zh:'一口吃進太平洋的鮮甜與縱谷米的香氣。',th:'รวมความอร่อยจากทะเลแปซิฟิกและทุ่งข้าวในคำเดียว',en:'A portable bite combining Pacific freshness with East Rift Valley rice.'},
+        tip:{zh:'趕課救星，記得再配一盒沙拉或無糖綠茶。',th:'ตัวช่วยยามรีบ อย่าลืมซื้อสลัดหรือชาไม่หวานทานคู่กัน',en:'A great grab-and-go option—pair with a side salad or unsweetened green tea.'},
+        carbs:74, protein:42, fiber:18 },
+      { id:'maqaw', emoji:'🌯', category:'light', kcal:430, eco:'A', miles:{zh:'部落友善香料 · 20km',th:'เครื่องเทศชนเผ่า · 20km',en:'Indigenous forest spice · 20km'},
+        name:{zh:'原住民馬告烤肉捲餅',th:'โรลหมูย่างเครื่องเทศหม่าเกา',en:'Maqaw Grilled Pork Wrap'},
+        tagline:{zh:'山胡椒「馬告」散發檸檬與薑的清香，包裹炭烤肉片與鮮蔬。',th:'พริกไทยภูเขาหม่าเกาหอมกลิ่นเลมอน ห่อหมูย่างและผักสด',en:'Grilled pork and crisp veggies seasoned with citrusy indigenous maqaw pepper.'},
+        location:{zh:'花蓮市區 / 原民商圈',th:'เมืองฮวาเหลียน / ย่านวัฒนธรรมชนเผ่า',en:'Hualien City / Cultural District'}, price:'$115 – $165',
+        terroirTitle:{zh:'花蓮山林香料馬告',th:'เครื่องเทศป่าหม่าเกา',en:'Hualien Forest Spice: Maqaw'},
+        terroirDesc:{zh:'部落傳統香料富含精油，不需過多鹽分就能提味。',th:'เครื่องเทศพื้นบ้านช่วยชูรสโดยไม่ต้องปรุงเค็มจัด',en:'Rich in natural lemon-ginger essential oils, boosting flavor with less salt.'},
+        tip:{zh:'捲餅內蔬菜豐富，拿著吃也能接近 211 原則。',th:'ผักแน่นพกพาง่าย ใกล้เคียงหลักการจาน 211 มาก',en:'Loaded with fresh veggies—easy to eat while keeping close to the 211 ratio.'},
+        carbs:52, protein:66, fiber:60 },
+      { id:'lemongrass', emoji:'🥗', category:'light', kcal:340, eco:'A', miles:{zh:'瑞穗文旦柚香 · 30km',th:'ส้มโอรุ่ยซุ่ย · 30km',en:'Ruisui pomelo dressing · 30km'},
+        name:{zh:'南洋風味香茅雞腿沙拉',th:'สลัดสะโพกไก่ตะไคร้น้ำส้มโอ',en:'Lemongrass Chicken & Pomelo Salad'},
+        tagline:{zh:'香茅醃製去骨雞腿排，搭配花蓮當季蔬果與柚香油醋。',th:'ไก่หมักตะไคร้คู่สลัดผักผลไม้ตามฤดูกาลราดน้ำส้มโอ',en:'Lemongrass-marinated chicken thigh over seasonal greens with Hualien pomelo vinaigrette.'},
+        location:{zh:'花蓮市區 / 輕食咖啡館',th:'เมืองฮวาเหลียน / คาเฟ่สุขภาพ',en:'Hualien City / Healthy Cafés'}, price:'$180 – $280',
+        terroirTitle:{zh:'鶴岡文旦柚香與香草',th:'กลิ่นส้มโอเฮ่อกั่งและสมุนไพร',en:'Hegang Pomelo & Fresh Herbs'},
+        terroirDesc:{zh:'運用鶴岡文旦調製低卡油醋醬，酸甜清爽開胃。',th:'ใช้น้ำสลัดส้มโอเฮ่อกั่งแคลอรี่ต่ำ สดชื่นเรียกน้ำย่อย',en:'Low-calorie vinaigrette crafted from local Hegang pomelo for a bright finish.'},
+        tip:{zh:'高蛋白、高纖、低碳水，運動後或夏日大推薦！',th:'โปรตีนสูง ไฟเบอร์สูง คาร์บต่ำ แนะนำหลังออกกำลังกาย',en:'High protein, high fiber, low carb—ideal after workouts or on hot summer days.'},
+        carbs:28, protein:78, fiber:88 },
+    ];
+
+    // ==================== DATA: 6 MAP REGIONS ====================
+    const MAP_REGIONS = [
+      { id:'qixingtan', x:210, y:82, icon:'🌊', badge:{zh:'北部海域',th:'ทะเลตอนเหนือ',en:'North Coast'},
+        name:{zh:'七星潭 · 新城',th:'ชี่ซิงถาน · ซินเฉิง',en:'Qixingtan · Xincheng'},
+        spec:{zh:'永續定置網漁獲（鬼頭刀／鰹魚）',th:'ปลาจากอวนประจำที่ (ปลาอีโต้มอญ/ปลาโอ)',en:'Sustainable Set-Net Fish (Mahi-mahi / Skipjack)'},
+        geo:{zh:'面向太平洋黑潮暖流，海床陡峭且漁業資源豐富，是花蓮重要的天然漁場。',th:'หันหน้าสู่กระแสน้ำอุ่นคุโรชิโอะ แหล่งประมงธรรมชาติที่อุดมสมบูรณ์ของฮวาเหลียน',en:'Facing the warm Kuroshio Current with steep coastal waters rich in migratory fish.'},
+        season:{zh:'春末至秋季（4月 – 10月）',th:'ปลายใบไม้ผลิถึงใบไม้ร่วง (เม.ย. – ต.ค.)',en:'Late spring to autumn (Apr – Oct)'},
+        eco:{zh:'被動式定置網不破壞海底珊瑚礁，只捕捉適量洄游魚群，是友善海洋的典範。',th:'อวนประจำที่ไม่ทำลายปะการัง จับเฉพาะปลาที่ว่ายเข้ามาเองในปริมาณพอเหมาะ',en:'Passive set-nets protect coral reefs and avoid overfishing, setting an ocean-friendly standard.'},
+        dish:{zh:'七星潭鬼頭刀魚排飯',th:'ข้าวหน้าปลาอีโต้มอญชี่ซิงถาน',en:'Qixingtan Mahi-Mahi Rice Bowl'} },
+      { id:'hlcity', x:204, y:142, icon:'🏮', badge:{zh:'人文食府',th:'ศูนย์กลางอาหาร',en:'Culinary Hub'},
+        name:{zh:'花蓮市區',th:'ใจกลางเมืองฮวาเหลียน',en:'Hualien City'},
+        spec:{zh:'經典在地小吃與異國輕食聚落',th:'แหล่งรวมสตรีทฟู้ดและอาหารนานาชาติ',en:'Classic Local Snacks & Global Light Eats'},
+        geo:{zh:'位於花蓮溪出海口北側平原，匯集山海食材、原住民香料與多元飲食文化。',th:'ตั้งอยู่บนที่ราบชายฝั่ง เป็นจุดรวมวัตถุดิบภูเขา-ทะเล และวัฒนธรรมอาหารหลากหลาย',en:'Set on the coastal plain where mountain produce, Pacific seafood, and indigenous spices meet.'},
+        season:{zh:'全年皆宜探索',th:'เที่ยวชิมได้ตลอดทั้งปี',en:'Great to explore year-round'},
+        eco:{zh:'許多店家選用 15 公里內的吉安蔬菜與新城漁獲，大幅降低食物里程。',th:'ร้านอาหารจำนวนมากใช้วัตถุดิบในรัศมี 15 กม. ช่วยลดระยะทางขนส่งอาหาร',en:'Many eateries source produce and fish within 15 km, keeping food miles remarkably low.'},
+        dish:{zh:'公正包子與廟口紅茶',th:'ซาลาเปากงเจิ้ง & ชาแดงหน้าศาลเจ้า',en:'Gongzheng Baozi & Temple Black Tea'} },
+      { id:'jian', x:182, y:192, icon:'🥬', badge:{zh:'無毒農業',th:'เกษตรปลอดสาร',en:'Pesticide-Free'},
+        name:{zh:'吉安鄉',th:'ตำบลจี๋อัน',en:"Ji'an Township"},
+        spec:{zh:'吉安三寶：龍鬚菜、檳榔心芋、韭菜',th:'ยอดฟักแม้ว · เผือกจี๋อัน · กุยช่าย',en:"Ji'an Trio: Longxucai, Taro & Chives"},
+        geo:{zh:'緊鄰奇萊山脈，擁有潔淨無污染的地下水源與肥沃沖積平原。',th:'ติดเทือกเขาฉีไหล มีน้ำบาดาลสะอาดและดินตะกอนอุดมสมบูรณ์',en:'Bordering the Qilai Mountains with pure groundwater and fertile alluvial soil.'},
+        season:{zh:'龍鬚菜全年盛產；秋冬芋頭最鬆軟',th:'ยอดฟักแม้วมีทั้งปี; เผือกอร่อยสุดฤดูหนาว',en:'Longxucai year-round; taro peaks in autumn/winter'},
+        eco:{zh:'龍鬚菜抗病蟲害能力極強，幾乎無需噴灑農藥，是安心的日常綠葉蔬菜。',th:'ยอดฟักแม้วต้านทานแมลงดีเยี่ยม แทบไม่ต้องพึ่งยาฆ่าแมลง',en:'Longxucai naturally resists pests, growing cleanly with virtually no pesticides.'},
+        dish:{zh:'吉安芋頭龍鬚菜便當',th:'ข้าวกล่องเผือกจี๋อันและยอดฟักแม้ว',en:"Ji'an Taro & Longxucai Bento"} },
+      { id:'shoufeng', x:168, y:266, icon:'🐚', badge:{zh:'活水養殖',th:'เพาะเลี้ยงน้ำใส',en:'Spring-Water Eco'},
+        name:{zh:'壽豐鄉',th:'ตำบลโซ่วเฟิง',en:'Shoufeng Township'},
+        spec:{zh:'壽豐黃金蜆與有機蔬菜',th:'หอยตลับทองและผักออร์แกนิก',en:'Golden Clams & Organic Vegetables'},
+        geo:{zh:'位處花東縱谷北端，擁有木瓜溪清澈活水湧泉，水質甘甜純淨。',th:'อยู่ตอนเหนือของหุบเขาฮวาตง มีน้ำแร่ธรรมชาติจากลำธารมู่กวา',en:'Located at the northern tip of the East Rift Valley with pure Mugua River springs.'},
+        season:{zh:'全年穩定供應',th:'มีจำหน่ายตลอดทั้งปี',en:'Available year-round'},
+        eco:{zh:'採用「魚貝混養」循環生態工法，利用自然食物鏈淨化養殖池水質。',th:'เลี้ยงปลาผสมหอยตามระบบนิเวศหมุนเวียน ช่วยกรองน้ำให้สะอาดตามธรรมชาติ',en:'Integrated fish-and-clam farming naturally filters pond water through circular ecology.'},
+        dish:{zh:'壽豐黃金蜆湯麵',th:'บะหมี่น้ำซุปหอยตลับทองโซ่วเฟิง',en:'Shoufeng Golden Clam Noodle Soup'} },
+      { id:'ruisui', x:146, y:356, icon:'🍵', badge:{zh:'茶香乳鄉',th:'เมืองชาและนม',en:'Tea & Dairy Valley'},
+        name:{zh:'瑞穗鄉 · 舞鶴',th:'รุ่ยซุ่ย · อู่เฮ่อ',en:'Ruisui · Wuhe'},
+        spec:{zh:'舞鶴蜜香紅茶、鶴岡文旦、瑞穗鮮乳',th:'ชาแดงกลิ่นน้ำผึ้ง · ส้มโอ · นมสด',en:'Honey-Scented Black Tea, Pomelo & Fresh Milk'},
+        geo:{zh:'北回歸線橫貫此處，台地日照充足、雲霧繚繞且排水良好。',th:'เส้นทรอปิกออฟแคนเซอร์พาดผ่าน แดดดี มีหมอก และดินระบายน้ำดีเยี่ยม',en:'Crossed by the Tropic of Cancer, offering sunny yet misty terraces with great drainage.'},
+        season:{zh:'夏秋紅茶最香；中秋文旦盛產',th:'ชาแดงหอมสุดฤดูร้อน-ร่วง; ส้มโอช่วงไหว้พระจันทร์',en:'Tea peaks summer/autumn; pomelo in Sept'},
+        eco:{zh:'蜜香紅茶必須完全無農藥，才能讓「小綠葉蟬」棲息並孕育天然蜜香。',th:'ไร่ชาต้องปลอดสารเคมี 100% เพื่อให้จักจั่นสีเขียวอาศัยและสร้างกลิ่นน้ำผึ้ง',en:'Tea farms stay 100% pesticide-free so green leafhoppers can create the signature honey aroma.'},
+        dish:{zh:'瑞穗蜜香紅茶輕食三明治',th:'แซนด์วิชคู่ชาแดงกลิ่นน้ำผึ้งรุ่ยซุ่ย',en:'Ruisui Honey Tea & Chicken Sandwich'} },
+      { id:'yuli', x:122, y:438, icon:'🌾', badge:{zh:'米糧之倉',th:'อู่ข้าวแห่งหุบเขา',en:'Organic Granary'},
+        name:{zh:'玉里 · 富里',th:'อวี้หลี่ · ฟู่หลี่',en:'Yuli · Fuli'},
+        spec:{zh:'花東縱谷有機香米與玉里麵',th:'ข้าวหอมออร์แกนิกและบะหมี่อวี้หลี่',en:'Organic Fragrant Rice & Yuli Noodles'},
+        geo:{zh:'秀姑巒溪沖積出的廣闊縱谷稻田，日夜溫差大，極利於澱粉累積。',th:'ทุ่งนากว้างริมแม่น้ำซิวกูหลวน อุณหภูมิกลางวัน-คืนต่างกันมากทำให้ข้าวอร่อย',en:'Wide paddies irrigated by the Xiuguluan River with big temperature shifts ideal for rice.'},
+        season:{zh:'一期作 6 月、二期作 11 月',th:'เก็บเกี่ยวรอบแรก มิ.ย. / รอบสอง พ.ย.',en:'Two harvests: June & November'},
+        eco:{zh:'推動有機耕作與稻鴨共生，讓農田同時成為蛙類與水鳥的友善棲地。',th:'ส่งเสริมเกษตรอินทรีย์และนาข้าวเป็ด ทำให้ทุ่งนาเป็นบ้านของสัตว์ท้องถิ่น',en:'Organic farming and rice-duck symbiosis turn paddies into safe habitats for frogs and birds.'},
+        dish:{zh:'花東縱谷有機香米滷肉飯',th:'ข้าวหน้าหมูพะโล้ข้าวหอมออร์แกนิก',en:'Organic Fragrant Rice Braised Pork'} },
+    ];
+
+    // ==================== DATA: 6 INGREDIENTS ====================
+    const INGREDIENTS = [
+      { id:'rice',
+        svg:`<svg class="w-8 h-8 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M12 20V8"/><path d="M12 12c-3 0-5-2.5-5-5 3 0 5 2 5 5Z"/><path d="M12 10c3 0 5-2.5 5-5-3 0-5 2-5 5Z"/></svg>`,
+        name:{zh:'1. 花東縱谷有機香米',th:'1. ข้าวหอมออร์แกนิกหุบเขาฮวาตง',en:'1. Fuli/Yuli Organic Rice'},
+        origin:{zh:'富里 / 玉里',th:'ฟู่หลี่ / อวี้หลี่',en:'Fuli / Yuli'}, season:{zh:'6月、11月',th:'มิ.ย. / พ.ย.',en:'Jun & Nov'},
+        desc:{zh:'引用秀姑巒溪純淨水源灌溉，米粒飽滿 Q 彈，富含天然抗性澱粉與維生素 B 群。',th:'รดน้ำจากแม่น้ำซิวกูหลวน ข้าวนุ่มเด้ง อุดมด้วยวิตามิน B และใยอาหาร',en:'Irrigated by pure Xiuguluan River water, yielding bouncy grains rich in resistant starch and B vitamins.'},
+        fact:{zh:'富里鄉是台灣重要有機米示範區，友善耕作能保護水田裡的青蛙與昆蟲！',th:'ฟู่หลี่เป็นพื้นที่สาธิตข้าวออร์แกนิกสำคัญ ช่วยปกป้องระบบนิเวศในนาข้าว',en:'Fuli is one of Taiwan’s leading organic rice hubs, protecting paddy-field biodiversity.'},
+        stats:[{k:{zh:'能量',th:'พลังงาน',en:'Energy'},v:88,c:'bg-gold'},{k:{zh:'維生素B',th:'วิตามิน B',en:'Vitamin B'},v:76,c:'bg-teal'},{k:{zh:'膳食纖維',th:'ไฟเบอร์',en:'Fiber'},v:68,c:'bg-sky-400'}] },
+      { id:'fish',
+        svg:`<svg class="w-8 h-8 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 12c2.5-4.5 7.5-5.5 11.5-2.5 1.5 1 2.5 2.5 2.5 2.5s-1 1.5-2.5 2.5C14 17.5 9 16.5 6.5 12Z"/><path d="M6.5 12 3 9v6l3.5-3Z"/><circle cx="15.5" cy="11.5" r="0.8" fill="currentColor"/></svg>`,
+        name:{zh:'2. 七星潭永續定置漁獲',th:'2. ปลาจากอวนประจำที่ชี่ซิงถาน',en:'2. Qixingtan Set-Net Fish'},
+        origin:{zh:'新城七星潭',th:'ชี่ซิงถาน ซินเฉิง',en:'Qixingtan, Xincheng'}, season:{zh:'春末至秋季',th:'เม.ย. – ต.ค.',en:'Apr – Oct'},
+        desc:{zh:'現撈鬼頭刀與鰹魚低脂高蛋白，富含 Omega-3 與 DHA，友善海洋生態。',th:'ปลาอีโต้มอญและปลาโอ ไขมันต่ำ โปรตีนสูง มี Omega-3 และ DHA',en:'Fresh mahi-mahi and skipjack—lean, high-protein, and packed with Omega-3 and DHA.'},
+        fact:{zh:'定置網不像拖網會刮毀珊瑚礁，每天限量捕撈，被譽為最永續的漁法。',th:'อวนประจำที่ไม่ขูดทำลายปะการังเหมือนอวนลาก เป็นประมงที่ยั่งยืนมาก',en:'Unlike bottom trawlers, stationary set-nets leave coral reefs untouched and allow small fish to escape.'},
+        stats:[{k:{zh:'蛋白質',th:'โปรตีน',en:'Protein'},v:94,c:'bg-teal'},{k:{zh:'Omega-3',th:'Omega-3',en:'Omega-3'},v:85,c:'bg-sky-400'},{k:{zh:'低脂指數',th:'ไขมันต่ำ',en:'Low-Fat'},v:90,c:'bg-emerald-400'}] },
+      { id:'veg',
+        svg:`<svg class="w-8 h-8 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
+        name:{zh:'3. 吉安無毒龍鬚菜與芋頭',th:'3. ยอดฟักแม้วและเผือกจี๋อัน',en:"3. Ji'an Longxucai & Taro"},
+        origin:{zh:'花蓮吉安鄉',th:'ตำบลจี๋อัน',en:"Ji'an Township"}, season:{zh:'全年（秋冬佳）',th:'ตลอดปี',en:'Year-round'},
+        desc:{zh:'龍鬚菜幾乎無需農藥且富含鐵質與纖維；吉安芋頭綿密香甜，飽足感持久。',th:'ยอดฟักแม้วปลอดสารมีธาตุเหล็กสูง เผือกเนื้อเนียนอิ่มนาน',en:'Iron- and fiber-rich chayote shoots paired with velvety, slow-digesting local taro.'},
+        fact:{zh:'吉安鄉由奇萊山潔淨地下水灌溉，種出來的芋頭香氣特別濃郁！',th:'รดน้ำด้วยน้ำบาดาลสะอาดจากเทือกเขาฉีไหล ทำให้เผือกหอมเป็นพิเศษ',en:'Pure mountain groundwater from the Qilai Range gives Ji’an taro its distinct aroma.'},
+        stats:[{k:{zh:'膳食纖維',th:'ไฟเบอร์',en:'Fiber'},v:92,c:'bg-emerald-400'},{k:{zh:'鐵質',th:'ธาตุเหล็ก',en:'Iron'},v:80,c:'bg-gold'},{k:{zh:'飽足感',th:'ความอิ่ม',en:'Satiety'},v:84,c:'bg-teal'}] },
+      { id:'tea',
+        svg:`<svg class="w-8 h-8 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`,
+        name:{zh:'4. 瑞穗舞鶴蜜香紅茶',th:'4. ชาแดงกลิ่นน้ำผึ้งอู่เฮ่อ',en:'4. Ruisui Honey Black Tea'},
+        origin:{zh:'瑞穗鄉',th:'ตำบลรุ่ยซุ่ย',en:'Ruisui Township'}, season:{zh:'夏季與秋季',th:'ร้อน-ใบไม้ร่วง',en:'Summer & Autumn'},
+        desc:{zh:'無農藥栽培，經「小綠葉蟬」吸食著涎後自然產生蜂蜜與熟果甜香。',th:'ปลูกไร้สารเคมี ถูกจักจั่นสีเขียวดูดน้ำเลี้ยงจนเกิดกลิ่นน้ำผึ้งธรรมชาติ',en:'Grown pesticide-free; tiny green leafhoppers trigger a natural honey and ripe-fruit aroma.'},
+        fact:{zh:'小綠葉蟬極怕農藥，能喝到蜜香紅茶代表這片茶園對生態非常友善！',th:'จักจั่นสีเขียวกลัวยาฆ่าแมลงมาก การมีชาชนิดนี้พิสูจน์ว่าไร่ชาปลอดสารจริง',en:'Green leafhoppers cannot survive pesticides, making honey tea proof of eco-friendly farming.'},
+        stats:[{k:{zh:'茶多酚',th:'โพลีฟีนอล',en:'Polyphenols'},v:89,c:'bg-gold'},{k:{zh:'天然香氣',th:'กลิ่นหอม',en:'Aroma'},v:95,c:'bg-amber-300'},{k:{zh:'零糖負擔',th:'ไร้น้ำตาล',en:'Sugar-Free'},v:96,c:'bg-teal'}] },
+      { id:'clam',
+        svg:`<svg class="w-8 h-8 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3C7 3 3 7.5 3 13c0 3 2.5 5 5.5 5h7c3 0 5.5-2 5.5-5 0-5.5-4-10-9-10Z"/><path d="M12 3v15"/><path d="M7.5 6.5 11 18"/><path d="M16.5 6.5 13 18"/></svg>`,
+        name:{zh:'5. 壽豐黃金蜆與有機菜',th:'5. หอยตลับทองและผักออร์แกนิก',en:'5. Shoufeng Golden Clams'},
+        origin:{zh:'壽豐鄉',th:'ตำบลโซ่วเฟิง',en:'Shoufeng Township'}, season:{zh:'全年皆產',th:'ตลอดทั้งปี',en:'Year-round'},
+        desc:{zh:'利用木瓜溪無污染活水湧泉養殖，富含牛磺酸、肝醣與易吸收優質蛋白。',th:'เลี้ยงในน้ำพุธรรมชาติสะอาด อุดมด้วยทอรีนและโปรตีนคุณภาพ',en:'Cultivated in flowing Mugua River springs; rich in taurine, glycogen, and digestible protein.'},
+        fact:{zh:'養殖池採用「魚貝混養」，自然維持水質清澈，是循環農業典範！',th:'ใช้ระบบเลี้ยงปลาผสมหอยช่วยกรองน้ำ เป็นต้นแบบเกษตรหมุนเวียน',en:'Polyculture ponds with fish and clams naturally clean the water—a model for circular aquaculture.'},
+        stats:[{k:{zh:'牛磺酸',th:'ทอรีน',en:'Taurine'},v:93,c:'bg-teal'},{k:{zh:'優質蛋白',th:'โปรตีน',en:'Protein'},v:82,c:'bg-sky-400'},{k:{zh:'鮮甜度',th:'ความหวาน',en:'Umami'},v:90,c:'bg-gold'}] },
+      { id:'milk',
+        svg:`<svg class="w-8 h-8 text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8"/><path d="M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2"/><path d="M7 14h10"/></svg>`,
+        name:{zh:'6. 瑞穗鮮乳與山海蔬果',th:'6. นมสดรุ่ยซุ่ยและผลผลิตภูเขา',en:'6. Hualien Pomelo & Dairy'},
+        origin:{zh:'瑞穗 / 鶴岡',th:'รุ่ยซุ่ย / เฮ่อกั่ง',en:'Ruisui / Hegang'}, season:{zh:'全年（文旦9月）',th:'ตลอดปี',en:'Year-round (Pomelo: Sep)'},
+        desc:{zh:'純淨空氣與縱谷牧草孕育香醇鮮乳，搭配鶴岡文旦維生素 C 營養滿分。',th:'ทุ่งหญ้าสะอาดในหุบเขาให้นมสดหอมมัน คู่วิตามิน C จากส้มโอเฮ่อกั่ง',en:'Clean valley pastures produce rich milk, complemented by vitamin-C-packed Hegang pomelo.'},
+        fact:{zh:'鶴岡文旦採收後放 7–14 天「辭水」，表皮微皺時果肉會更軟甜多汁！',th:'ส้มโอหลังเก็บเกี่ยววางทิ้งไว้ 7–14 วัน เนื้อจะนุ่มและหวานฉ่ำขึ้น',en:'Resting harvested pomelos for 7–14 days lets excess moisture evaporate, making the flesh sweeter.'},
+        stats:[{k:{zh:'鈣質',th:'แคลเซียม',en:'Calcium'},v:94,c:'bg-sky-300'},{k:{zh:'維生素C',th:'วิตามิน C',en:'Vitamin C'},v:86,c:'bg-gold'},{k:{zh:'鮮醇度',th:'ความสด',en:'Freshness'},v:92,c:'bg-teal'}] },
+    ];
+
+    // ==================== DATA: 8 QUIZ QUESTIONS ====================
+    const QUIZ = [
+      { q:{zh:'花蓮瑞穗「舞鶴蜜香紅茶」之所以帶有天然蜂蜜與果香，是因為？',th:'ทำไมชาแดงกลิ่นน้ำผึ้งอู่เฮ่อจึงมีกลิ่นหอมน้ำผึ้งธรรมชาติ?',en:'Why does Ruisui’s Wuhe Honey-Scented Black Tea have a natural honey and fruit aroma?'},
+        options:[
+          {zh:'烘焙時加入了鶴岡柚花蜜',th:'เติมน้ำผึ้งดอกส้มโอตอนคั่ว',en:'Pomelo honey is added during roasting'},
+          {zh:'無農藥栽培，經「小綠葉蟬」吸食著涎產生香氣',th:'ปลูกไร้สารเคมี ถูกจักจั่นสีเขียวดูดน้ำเลี้ยงจนเกิดกลิ่นหอม',en:'Green leafhoppers nibble pesticide-free leaves, triggering the aroma'},
+          {zh:'使用溫泉水灌溉茶樹',th:'ใช้น้ำพุร้อนรดน้ำต้นชา',en:'Tea bushes are irrigated with hot spring water'}
+        ],
+        answer:1, exp:{zh:'小綠葉蟬只存活在無農藥茶園，牠們吸食嫩芽後會引發茶樹產生天然蜂蜜香氣。',th:'จักจั่นสีเขียวอยู่ได้เฉพาะไร่ไร้สาร เมื่อมันดูดน้ำเลี้ยงใบอ่อน ต้นชาจะสร้างกลิ่นน้ำผึ้งขึ้นเอง',en:'Green leafhoppers thrive only in pesticide-free gardens; their bites trigger the tea plant to produce natural honey notes.'} },
+      { q:{zh:'七星潭著名的「定置網漁法」為什麼被稱為永續漁業？',th:'ทำไมประมงอวนประจำที่ชี่ซิงถานจึงเรียกว่าประมงยั่งยืน?',en:'Why is Qixingtan’s stationary set-net fishing considered sustainable?'},
+        options:[
+          {zh:'被動式網具不破壞海底生態，且不會過度撈捕',th:'ไม่ทำลายพื้นทะเลและไม่จับปลามากเกินไป',en:'Passive nets protect the seabed and avoid overfishing'},
+          {zh:'只用人工潛水每天抓一條魚',th:'ใช้นักประดาน้ำจับทีละตัว',en:'Divers catch only one fish per day'},
+          {zh:'全部都在室內淡水池養殖',th:'เลี้ยงในบ่อน้ำจืดในร่มทั้งหมด',en:'All fish are raised in indoor freshwater tanks'}
+        ],
+        answer:0, exp:{zh:'定置網等魚群自行游入，不會像底拖網刮毀珊瑚礁，也能放走小魚。',th:'อวนประจำที่ไม่ขูดปะการังเหมือนอวนลาก และยังปล่อยปลาตัวเล็กกลับทะเลได้',en:'Set-nets wait for fish to swim in without scraping coral reefs like trawlers, allowing juveniles to be released.'} },
+      { q:{zh:'符合均衡飲食的「211 餐盤原則」是指哪三種比例？',th:'หลักการจานอาหารสมดุล "211" คือสัดส่วนแบบใด?',en:'What ratio does the balanced "211 Plate Principle" recommend?'},
+        options:[
+          {zh:'2份肉類、1份飯、1份甜點',th:'เนื้อ 2 ส่วน, ข้าว 1, ของหวาน 1',en:'2 parts meat, 1 part rice, 1 part dessert'},
+          {zh:'2份蔬菜、1份蛋白質、1份全穀雜糧',th:'ผัก 2 ส่วน, โปรตีน 1, ธัญพืชเต็มเมล็ด 1',en:'2 parts vegetables, 1 part protein, 1 part whole grains'},
+          {zh:'2份澱粉、1份湯、1份飲料',th:'แป้ง 2 ส่วน, ซุป 1, เครื่องดื่ม 1',en:'2 parts starch, 1 part soup, 1 part drink'}
+        ],
+        answer:1, exp:{zh:'一半餐盤放各色蔬菜、四分之一放優質蛋白、四分之一放全穀雜糧，精神最好！',th:'ครึ่งจานเป็นผัก 1/4 เป็นโปรตีน และ 1/4 เป็นธัญพืชเต็มเมล็ด เพื่อสุขภาพสมดุล',en:'Fill half your plate with veggies, one quarter with protein, and one quarter with whole grains for steady energy.'} },
+      { q:{zh:'吉安鄉的「龍鬚菜」容易做到無毒栽培，主要是因為？',th:'ทำไมยอดฟักแม้วแห่งจี๋อันจึงปลูกแบบปลอดสารได้ง่าย?',en:"Why is Ji'an’s longxucai (chayote shoots) easy to grow without pesticides?"},
+        options:[
+          {zh:'生命力強、病蟲害少，幾乎不需農藥',th:'แข็งแรง โรคแมลงน้อย แทบไม่ใช้ยา',en:'It is hardy and pest-resistant, needing almost no pesticides'},
+          {zh:'只生長在零下十度的雪地裡',th:'โตเฉพาะบนหิมะ -10 องศา',en:'It only grows in -10°C snowfields'},
+          {zh:'用咖啡渣取代泥土',th:'ใช้กากกาแฟแทนดิน',en:'It is grown purely in coffee grounds'}
+        ],
+        answer:0, exp:{zh:'龍鬚菜適應力極強且成長快速，是花蓮最具代表性的無毒蔬菜之一。',th:'ยอดฟักแม้วปรับตัวเก่งและโตเร็ว จึงเป็นผักปลอดสารขึ้นชื่อของฮวาเหลียน',en:'Longxucai adapts quickly and resists pests naturally, making it a signature eco-friendly green in Hualien.'} },
+      { q:{zh:'選擇在地當季食材最能減少什麼？',th:'การเลือกวัตถุดิบท้องถิ่นตามฤดูกาลช่วยลดอะไรมากที่สุด?',en:'What do you reduce most by choosing local, seasonal ingredients?'},
+        options:[
+          {zh:'食物的營養價值',th:'คุณค่าทางโภชนาการ',en:'Nutritional value'},
+          {zh:'食物里程與運送過程的碳足跡',th:'ระยะทางขนส่งและคาร์บอนฟุตพริ้นท์',en:'Food miles and transport carbon footprint'},
+          {zh:'料理的香氣',th:'กลิ่นหอมของอาหาร',en:'Aroma of the dish'}
+        ],
+        answer:1, exp:{zh:'縮短產地到餐桌的距離，能減少運輸與冷藏碳排放，食材也最新鮮。',th:'ลดระยะทางขนส่งและพลังงานแช่เย็น ลดก๊าซคาร์บอน และได้ของสดใหม่สุดๆ',en:'Shorter farm-to-table distances cut transport and refrigeration emissions while keeping food fresher.'} },
+      { q:{zh:'壽豐鄉以「活水湧泉」養殖出聞名全台的特色水產是？',th:'ตำบลโซ่วเฟิงขึ้นชื่อเรื่องการเลี้ยงสัตว์น้ำใดด้วยน้ำแร่ไหลเวียน?',en:'Which famous spring-water aquaculture specialty comes from Shoufeng Township?'},
+        options:[
+          {zh:'帝王蟹',th:'ปูยักษ์อลาสก้า',en:'King crab'},
+          {zh:'壽豐黃金蜆',th:'หอยตลับทองโซ่วเฟิง',en:'Shoufeng golden clams'},
+          {zh:'深海鮪魚',th:'ปลาทูน่าน้ำลึก',en:'Deep-sea tuna'}
+        ],
+        answer:1, exp:{zh:'木瓜溪湧泉養殖的黃金蜆鮮甜無腥味，富含牛磺酸與優質蛋白。',th:'หอยตลับทองเลี้ยงในน้ำสะอาดจากลำธารมู่กวา อุดมด้วยทอรีนและโปรตีน',en:'Raised in pure Mugua River spring water, golden clams are naturally sweet and rich in taurine.'} },
+      { q:{zh:'鶴岡文旦採收後放置 7–14 天使表皮微皺的過程稱為什麼？',th:'การวางส้มโอเฮ่อกั่งหลังเก็บเกี่ยว 7–14 วันเพื่อให้เนื้อนุ่มหวานเรียกว่าอะไร?',en:'What is the 7–14 day post-harvest resting process that makes Hegang pomelos sweeter?'},
+        options:[
+          {zh:'辭水（消水）',th:'การคลายน้ำ (ฉือสุ่ย)',en:'Císhuǐ (moisture curing)'},
+          {zh:'發酵',th:'การหมัก',en:'Fermentation'},
+          {zh:'碳化',th:'การเผาถ่าน',en:'Carbonization'}
+        ],
+        answer:0, exp:{zh:'「辭水」會讓多餘水分蒸發，果肉因此變得更加柔軟香甜且容易剝皮。',th:'ช่วยให้น้ำส่วนเกินระเหย ทำให้เนื้อนุ่ม หวานเข้มข้น และปอกเปลือกง่ายขึ้น',en:'Resting allows excess water to evaporate, concentrating sweetness and softening the pulp.'} },
+      { q:{zh:'富里鄉與玉里鎮生產優質有機香米的主要自然優勢之一是？',th:'ข้อได้เปรียบทางธรรมชาติสำคัญของฟู่หลี่และอวี้หลี่ในการปลูกข้าวหอมออร์แกนิกคือ?',en:'What is a key natural advantage of Fuli and Yuli for growing premium organic rice?'},
+        options:[
+          {zh:'日夜溫差大與秀姑巒溪純淨水源灌溉',th:'อุณหภูมิกลางวัน-คืนต่างกันมากและน้ำบริสุทธิ์จากแม่น้ำซิวกูหลวน',en:'Wide day-night temperature shifts and pure Xiuguluan River water'},
+          {zh:'每天都吹強烈的鹹海風',th:'ลมทะเลเค็มพัดทุกวัน',en:'Strong salty ocean winds every day'},
+          {zh:'使用工業廢熱加速生長',th:'ใช้ความร้อนจากโรงงานเร่งโต',en:'Industrial waste heat speeding up growth'}
+        ],
+        answer:0, exp:{zh:'縱谷地形帶來大溫差與潔淨溪水，讓稻米粒粒飽滿、Q 彈香甜。',th:'ภูมิประเทศหุบเขาและน้ำใสช่วยให้เม็ดข้าวอวบอิ่ม เหนียวนุ่ม และหอมหวาน',en:'The valley climate and clean mountain river water produce plump, bouncy, aromatic grains.'} },
+    ];
+
+    // ==================== DATA: 6 COLLECTIBLE BADGES ====================
+    const BADGES = [
+      { id:'first_dish', icon:'🍜', name:{zh:'初嚐洄瀾',th:'ชิมแรกแห่งฮวาเหลียน',en:'First Taste'}, desc:{zh:'完成第 1 次午餐抽籤',th:'สุ่มอาหารกลางวันครั้งแรก',en:'Spin the Lunch Gacha once'} },
+      { id:'qixingtan', icon:'🌊', name:{zh:'七星潭守護者',th:'ผู้พิทักษ์ชี่ซิงถาน',en:'Qixingtan Guardian'}, desc:{zh:'在地圖探索七星潭',th:'สำรวจชี่ซิงถานบนแผนที่',en:'Explore Qixingtan on the map'} },
+      { id:'tea_det', icon:'🍵', name:{zh:'茶香偵探',th:'นักสืบกลิ่นชา',en:'Tea Detective'}, desc:{zh:'解鎖蜜香紅茶圖鑑',th:'เรียนรู้ชาแดงกลิ่นน้ำผึ้ง',en:'Unlock Honey Black Tea'} },
+      { id:'explorer', icon:'🗺️', name:{zh:'縱谷旅人',th:'นักเดินทางแห่งหุบเขา',en:'Valley Traveler'}, desc:{zh:'探索超過 3 個地圖區域',th:'สำรวจแผนที่ครบ 3 พื้นที่',en:'Explore 3+ zones on the map'} },
+      { id:'quiz_pro', icon:'🏆', name:{zh:'滿分大師',th:'ปรมาจารย์ควิซ',en:'Quiz Master'}, desc:{zh:'在食農挑戰答對 6 題以上',th:'ตอบถูก 6 ข้อขึ้นไปในควิซ',en:'Score 6+ in the Food Quiz'} },
+      { id:'master_dex', icon:'👑', name:{zh:'全圖鑑達人',th:'เจ้าแห่งสารานุกรม',en:'Encyclopedia Pro'}, desc:{zh:'解鎖全部 6 張食材圖鑑',th:'ปลดล็อกวัตถุดิบครบ 6 ชนิด',en:'Unlock all 6 ingredients'} },
+    ];
+
+    // ==================== WEB AUDIO SYNTHESIZER ====================
+    function playSfx(type) {
+      if (!state.sound) return;
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(580, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.05);
+          gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === 'tick') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(380 + Math.random() * 180, now);
+          gain.gain.setValueAtTime(0.04, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.start(now); osc.stop(now + 0.045);
+        } else if (type === 'chime') {
+          [523.25, 659.25, 783.99].forEach((f, i) => {
+            const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+            o.connect(g); g.connect(audioCtx.destination); o.type = 'sine';
+            o.frequency.setValueAtTime(f, now + i * 0.07);
+            g.gain.setValueAtTime(0.08, now + i * 0.07); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.35);
+            o.start(now + i * 0.07); o.stop(now + i * 0.07 + 0.36);
+          });
+        } else if (type === 'levelup') {
+          [440, 554.37, 659.25, 880].forEach((f, i) => {
+            const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+            o.connect(g); g.connect(audioCtx.destination); o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + i * 0.08);
+            g.gain.setValueAtTime(0.09, now + i * 0.08); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.45);
+            o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.46);
+          });
+        } else if (type === 'buzz') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(185, now);
+          osc.frequency.linearRampToValueAtTime(125, now + 0.18);
+          gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.23);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.sound = !state.sound;
+      saveState();
+      updateSoundIcons();
+      if (state.sound) playSfx('click');
+    }
+
+    function updateSoundIcons() {
+      document.getElementById('sound-on-icon').classList.toggle('hidden', !state.sound);
+      document.getElementById('sound-off-icon').classList.toggle('hidden', state.sound);
+    }
+
+    // ==================== GAMIFICATION & BADGES ====================
+    function getRankIndex(xpVal) {
+      const ranks = UI.zh.ranks;
+      let idx = 0;
+      ranks.forEach((r, i) => { if (xpVal >= r.min) idx = i; });
+      return idx;
+    }
+
+    function addXP(amount, toastText) {
+      const oldRank = getRankIndex(state.xp);
+      state.xp += amount;
+      const newRank = getRankIndex(state.xp);
+      saveState();
+      updateProfileUI();
+      if (toastText) showToast(toastText);
+      if (newRank > oldRank) {
+        playSfx('levelup');
+        fireConfetti(90);
+        const rName = UI[state.lang].ranks[newRank].name;
+        const lvMsg = state.lang === 'zh' ? '升級啦！' : state.lang === 'th' ? 'เลื่อนระดับ!' : 'Level Up!';
+        showToast(`🎉 ${lvMsg} ${rName}`);
+      }
+      checkBadges();
+    }
+
+    function checkBadges() {
+      const unlock = (id) => {
+        if (!state.badges.includes(id)) {
+          state.badges.push(id);
+          const b = BADGES.find(x => x.id === id);
+          const bPrefix = state.lang === 'zh' ? '獲得徽章：' : state.lang === 'th' ? 'ปลดล็อกเหรียญ: ' : 'Badge Unlocked: ';
+          if (b) showToast(`🏅 ${bPrefix}${b.name[state.lang]}`);
+          saveState();
+          updateProfileUI();
+        }
+      };
+      if (state.collectedDishes.length >= 1) unlock('first_dish');
+      if (state.visitedRegions.includes('qixingtan')) unlock('qixingtan');
+      if (state.learnedIngs.includes('tea')) unlock('tea_det');
+      if (state.visitedRegions.length >= 3) unlock('explorer');
+      if (state.quizBestScore >= 6) unlock('quiz_pro');
+      if (state.learnedIngs.length >= 6) unlock('master_dex');
+    }
+
+    function updateProfileUI() {
+      const t = UI[state.lang];
+      const idx = getRankIndex(state.xp);
+      const curRank = t.ranks[idx];
+      const nextRank = t.ranks[idx + 1];
+
+      document.getElementById('rank-icon').textContent = curRank.icon;
+      document.getElementById('rank-title').textContent = curRank.name;
+      document.getElementById('xp-value').textContent = state.xp;
+      document.getElementById('cnt-dishes').textContent = state.collectedDishes.length;
+      document.getElementById('cnt-ing').textContent = state.learnedIngs.length;
+      document.getElementById('cnt-map').textContent = state.visitedRegions.length;
+      document.getElementById('top-badge-count').textContent = `${state.badges.length}/6`;
+      document.getElementById('dex-progress-pill').textContent = `${state.learnedIngs.length} / 6`;
+      document.getElementById('map-progress-pill').textContent = `${state.visitedRegions.length} / 6`;
+
+      if (nextRank) {
+        const pct = Math.min(100, Math.round(((state.xp - curRank.min) / (nextRank.min - curRank.min)) * 100));
+        document.getElementById('xp-bar').style.width = `${pct}%`;
+        document.getElementById('xp-next-label').textContent = t.xpNext(nextRank.min - state.xp);
+      } else {
+        document.getElementById('xp-bar').style.width = '100%';
+        document.getElementById('xp-next-label').textContent = t.xpMax;
+      }
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-anim px-4 py-2 rounded-full bg-gold text-midnight text-xs sm:text-sm font-extrabold shadow-[0_10px_28px_rgba(229,185,76,0.45)] whitespace-nowrap';
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 2500);
+    }
+
+    // ==================== PROFILE / BADGES MODAL ====================
+    function openProfileModal() {
+      playSfx('click');
+      const t = UI[state.lang];
+      document.getElementById('modal-badges-title').innerHTML = `<span>🏆</span><span>${t.badgesTitle}</span>`;
+      document.getElementById('modal-badges-sub').textContent = t.badgesSub;
+      document.getElementById('reset-hint').textContent = t.resetHint;
+      document.getElementById('btn-reset-data').textContent = t.resetBtn;
+      resetConfirmStep = false;
+
+      document.getElementById('badges-grid').innerHTML = BADGES.map(b => {
+        const has = state.badges.includes(b.id);
+        return `
+          <div class="rounded-2xl p-3 text-center border ${has ? 'bg-gold/15 border-gold/50' : 'bg-slate-900/70 border-slate-700/60 opacity-50'}">
+            <div class="text-3xl mb-1 ${has ? '' : 'grayscale'}">${b.icon}</div>
+            <div class="text-xs font-extrabold ${has ? 'text-gold' : 'text-slate-300'}">${b.name[state.lang]}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5 leading-snug">${b.desc[state.lang]}</div>
+          </div>`;
+      }).join('');
+
+      const m = document.getElementById('profile-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      const m = document.getElementById('profile-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function resetProgress() {
+      const t = UI[state.lang];
+      if (!resetConfirmStep) {
+        resetConfirmStep = true;
+        document.getElementById('btn-reset-data').textContent = t.resetConfirm;
+        return;
+      }
+      state = { lang: state.lang, sound: state.sound, xp: 0, collectedDishes: [], recentDishes: [], learnedIngs: [], visitedRegions: [], badges: [], quizBestScore: 0 };
+      saveState();
+      currentDish = null;
+      closeProfileModal();
+      applyTranslations();
+      showToast(t.resetDone);
+    }
+
+    // ==================== LANGUAGE & TABS ====================
+    function setLanguage(lang) {
+      state.lang = lang;
+      saveState();
+      playSfx('click');
+      applyTranslations();
+    }
+
+    function applyTranslations() {
+      const t = UI[state.lang];
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : state.lang;
+      document.getElementById('lang-zh').className = `px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${state.lang === 'zh' ? 'bg-gold text-midnight' : 'text-slate-300 hover:text-white'}`;
+      document.getElementById('lang-th').className = `px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${state.lang === 'th' ? 'bg-gold text-midnight' : 'text-slate-300 hover:text-white'}`;
+      document.getElementById('lang-en').className = `px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${state.lang === 'en' ? 'bg-gold text-midnight' : 'text-slate-300 hover:text-white'}`;
+
+      document.getElementById('app-title').textContent = t.title;
+      document.getElementById('app-subtitle').textContent = t.subtitle;
+      document.getElementById('btn-badges-lbl').textContent = t.badgesBtn;
+      document.getElementById('lbl-dishes-col').textContent = t.lblDishes;
+      document.getElementById('lbl-ing-col').textContent = t.lblIng;
+      document.getElementById('lbl-map-col').textContent = t.lblMap;
+      document.getElementById('tab-draw-text').textContent = t.tabDraw;
+      document.getElementById('tab-map-text').textContent = t.tabMap;
+      document.getElementById('tab-dex-text').textContent = t.tabDex;
+      document.getElementById('tab-quiz-text').textContent = t.tabQuiz;
+      document.getElementById('lbl-211').innerHTML = `<span>🥗</span><span>${t.lbl211}</span>`;
+      document.getElementById('lbl-carbs').textContent = t.carbs;
+      document.getElementById('lbl-protein').textContent = t.protein;
+      document.getElementById('lbl-fiber').textContent = t.fiber;
+      document.getElementById('btn-flip-front').textContent = t.btnFlipFront;
+      document.getElementById('btn-flip-back').textContent = t.btnFlipBack;
+      document.getElementById('back-story-heading').textContent = t.backStory;
+      document.getElementById('tip-title').textContent = t.tipTitle;
+      document.getElementById('btn-draw-text').textContent = t.btnDraw;
+      document.getElementById('lbl-recent').textContent = t.lblRecent;
+      document.getElementById('lbl-collection').textContent = t.collection;
+      document.getElementById('map-heading').innerHTML = `<span>🗺️</span><span>${t.mapHeading}</span>`;
+      document.getElementById('map-sub').textContent = t.mapSub;
+      document.getElementById('map-lbl-geo').textContent = t.mapGeo;
+      document.getElementById('map-lbl-season').textContent = t.mapSeason;
+      document.getElementById('map-lbl-eco').textContent = t.mapEco;
+      document.getElementById('map-lbl-dish').textContent = t.mapDish;
+      document.getElementById('map-hint-bottom').textContent = t.mapHintBottom;
+      document.getElementById('btn-next-pin').textContent = t.nextPin;
+      document.getElementById('dex-hint').textContent = t.dexHint;
+      document.getElementById('lbl-score').textContent = t.scoreLbl;
+      document.getElementById('lbl-skip').textContent = t.skipLbl;
+      document.getElementById('footer-text').textContent = t.footer;
+
+      const moodIdx = new Date().getDate() % t.luckyMoods.length;
+      const moodPrefix = state.lang === 'zh' ? '今日幸運關鍵字：' : state.lang === 'th' ? 'คีย์เวิร์ดนำโชควันนี้: ' : 'Daily Lucky Mood: ';
+      document.getElementById('lucky-mood-lbl').textContent = `${moodPrefix}${t.luckyMoods[moodIdx]}`;
+
+      updateSoundIcons();
+      updateProfileUI();
+      renderCategories();
+      renderRecentChips();
+      renderDishLog();
+      renderMapPins();
+      showMapRegion(activeMapId, false);
+      renderDex();
+
+      if (currentDish) displayDish(currentDish, false);
+      else {
+        document.getElementById('draw-status').textContent = t.readySpin;
+        document.getElementById('dish-name').textContent = t.defaultDish;
+        document.getElementById('dish-tagline').textContent = t.defaultTagline;
+      }
+
+      if (!document.getElementById('quiz-result').classList.contains('hidden')) renderQuizSummary(false);
+      else renderQuestionTextOnly();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      playSfx('click');
+      ['draw', 'map', 'dex', 'quiz'].forEach(id => {
+        document.getElementById(`panel-${id}`).classList.toggle('hidden', id !== tab);
+        document.getElementById(`tab-${id}`).classList.toggle('active', id === tab);
+      });
+      if (tab === 'quiz' && !timerHandle && document.getElementById('quiz-result').classList.contains('hidden') && !quizLocked) {
+        startQuizTimer();
+      }
+      if (tab !== 'quiz') stopQuizTimer();
+    }
+
+    // ==================== TAB 1: GACHA & 3D CARD ====================
+    function renderCategories() {
+      const cats = UI[state.lang].cats;
+      document.getElementById('category-bar').innerHTML = Object.keys(cats).map(k => `
+        <button type="button" onclick="selectCategory('${k}')" class="cat-pill ${currentCategory === k ? 'active' : ''} px-3.5 py-1.5 rounded-full border border-slate-600/70 bg-slate-900/60 text-xs font-bold text-slate-300 hover:border-gold/60 transition-all cursor-pointer">
+          ${cats[k]}
+        </button>`).join('');
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      playSfx('click');
+      renderCategories();
+    }
+
+    function flipDishCard() {
+      playSfx('click');
+      document.getElementById('dish-flip-card').classList.toggle('is-flipped');
+    }
+
+    function displayDish(dish, isNew = false) {
+      currentDish = dish;
+      const t = UI[state.lang];
+      document.getElementById('dish-flip-card').classList.remove('is-flipped');
+      document.getElementById('dish-emblem').textContent = dish.emoji;
+      document.getElementById('dish-eco-grade').textContent = dish.eco;
+      document.getElementById('draw-status').textContent = t.picked;
+      document.getElementById('dish-new-badge').classList.toggle('hidden', !isNew);
+      document.getElementById('dish-name').textContent = dish.name[state.lang];
+      document.getElementById('dish-tagline').textContent = dish.tagline[state.lang];
+      document.getElementById('dish-location').textContent = dish.location[state.lang];
+      document.getElementById('dish-price').textContent = dish.price;
+      document.getElementById('dish-kcal').textContent = `${dish.kcal} kcal`;
+      document.getElementById('val-carbs').textContent = `${dish.carbs}%`;
+      document.getElementById('val-protein').textContent = `${dish.protein}%`;
+      document.getElementById('val-fiber').textContent = `${dish.fiber}%`;
+      document.getElementById('bar-carbs').style.width = `${dish.carbs}%`;
+      document.getElementById('bar-protein').style.width = `${dish.protein}%`;
+      document.getElementById('bar-fiber').style.width = `${dish.fiber}%`;
+      document.getElementById('terroir-title').textContent = dish.terroirTitle[state.lang];
+      document.getElementById('terroir-desc').textContent = dish.terroirDesc[state.lang];
+      document.getElementById('tip-desc').textContent = dish.tip[state.lang];
+      document.getElementById('back-food-miles').textContent = `🌍 ${dish.miles[state.lang]}`;
+    }
+
+    function triggerBurst() {
+      const c = document.getElementById('burst-container');
+      const b = document.createElement('div');
+      b.className = 'light-burst';
+      c.appendChild(b);
+      setTimeout(() => b.remove(), 800);
+    }
+
+    function startGachaDraw() {
+      if (isDrawing) return;
+      isDrawing = true;
+      const t = UI[state.lang];
+      const pool = currentCategory === 'all' ? DISHES : DISHES.filter(d => d.category === currentCategory);
+      const overlay = document.getElementById('gacha-overlay');
+      const btn = document.getElementById('btn-draw');
+      btn.disabled = true;
+      document.getElementById('btn-draw-text').textContent = t.btnDrawing;
+      overlay.classList.remove('hidden');
+
+      let count = 0;
+      const spin = setInterval(() => {
+        const tmp = pool[Math.floor(Math.random() * pool.length)];
+        document.getElementById('gacha-spin-name').textContent = `${tmp.emoji} ${tmp.name[state.lang]}`;
+        playSfx('tick');
+        count++;
+        if (count >= 12) {
+          clearInterval(spin);
+          const picked = pool[Math.floor(Math.random() * pool.length)];
+          overlay.classList.add('hidden');
+          const isNew = !state.collectedDishes.includes(picked.id);
+          if (isNew) state.collectedDishes.push(picked.id);
+          state.recentDishes = [picked.id, ...state.recentDishes.filter(id => id !== picked.id)].slice(0, 4);
+          displayDish(picked, isNew);
+          triggerBurst();
+          fireConfetti(isNew ? 65 : 35);
+          playSfx('chime');
+          renderRecentChips();
+          renderDishLog();
+          const newDishMsg = state.lang === 'zh' ? '解鎖新料理！+25 XP' : state.lang === 'th' ? 'ปลดล็อกเมนูใหม่! +25 XP' : 'New dish unlocked! +25 XP';
+          addXP(isNew ? 25 : 10, isNew ? `✨ ${newDishMsg}` : '+10 XP');
+          btn.disabled = false;
+          document.getElementById('btn-draw-text').textContent = t.btnDraw;
+          isDrawing = false;
+        }
+      }, 90);
+    }
+
+    function renderRecentChips() {
+      const wrap = document.getElementById('recent-history-wrap');
+      const chips = document.getElementById('recent-chips');
+      if (!state.recentDishes.length) {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      wrap.classList.add('flex');
+      chips.innerHTML = state.recentDishes.map(id => {
+        const d = DISHES.find(x => x.id === id);
+        if (!d) return '';
+        return `<button type="button" onclick="selectCollectedDish('${d.id}')" class="px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-600/70 hover:border-gold text-slate-200 text-xs font-semibold transition-all cursor-pointer">${d.emoji} ${d.name[state.lang]}</button>`;
+      }).join('');
+    }
+
+    function renderDishLog() {
+      document.getElementById('log-count').textContent = `(${state.collectedDishes.length}/10)`;
+      document.getElementById('dish-log-grid').innerHTML = DISHES.map(d => {
+        const has = state.collectedDishes.includes(d.id);
+        return `
+          <button type="button" onclick="${has ? `selectCollectedDish('${d.id}')` : ''}" title="${has ? d.name[state.lang] : '???'}"
+            class="aspect-square rounded-xl border flex items-center justify-center text-xl transition-all ${has ? 'bg-slate-800/85 border-gold/45 hover:scale-105 cursor-pointer' : 'bg-slate-900/60 border-slate-700/50 opacity-35 cursor-default'}">
+            ${has ? d.emoji : '？'}
+          </button>`;
+      }).join('');
+    }
+
+    function selectCollectedDish(id) {
+      const d = DISHES.find(x => x.id === id);
+      if (d) { playSfx('click'); displayDish(d, false); }
+    }
+
+    // ==================== TAB 2: INTERACTIVE MAP ====================
+    function renderMapPins() {
+      const layer = document.getElementById('map-pins-layer');
+      layer.innerHTML = MAP_REGIONS.map(r => {
+        const visited = state.visitedRegions.includes(r.id);
+        const active = r.id === activeMapId;
+        const color = active ? '#f8da7c' : visited ? '#2dd4bf' : '#94a3b8';
+        const shortLabel = r.name[state.lang].split(' · ')[0];
+        return `
+          <g class="map-pin-group" onclick="showMapRegion('${r.id}', true)">
+            <circle cx="${r.x}" cy="${r.y}" r="14" fill="${color}" opacity="0.28" class="map-pin-pulse"/>
+            <circle cx="${r.x}" cy="${r.y}" r="8" fill="${color}" stroke="#071324" stroke-width="2.5" class="map-pin-core"/>
+            <rect x="${r.x - 46}" y="${r.y - 28}" width="92" height="17" rx="8" fill="rgba(7,15,29,0.9)" stroke="${active ? 'rgba(229,185,76,0.8)' : 'rgba(148,163,184,0.35)'}" stroke-width="1"/>
+            <text x="${r.x}" y="${r.y - 16}" text-anchor="middle" fill="${active ? '#f8da7c' : '#e2e8f0'}" font-size="9" font-weight="700">${shortLabel}</text>
+          </g>`;
+      }).join('');
+    }
+
+    function showMapRegion(id, award) {
+      activeMapId = id;
+      const r = MAP_REGIONS.find(x => x.id === id);
+      if (!r) return;
+      const t = UI[state.lang];
+      const visited = state.visitedRegions.includes(id);
+
+      document.getElementById('map-region-badge').textContent = r.badge[state.lang];
+      document.getElementById('map-region-icon').textContent = r.icon;
+      document.getElementById('map-region-name').textContent = r.name[state.lang];
+      document.getElementById('map-region-spec').textContent = r.spec[state.lang];
+      document.getElementById('map-region-geo').textContent = r.geo[state.lang];
+      document.getElementById('map-region-season').textContent = r.season[state.lang];
+      document.getElementById('map-region-eco').textContent = r.eco[state.lang];
+      document.getElementById('map-region-dish').textContent = r.dish[state.lang];
+
+      if (award && !visited) {
+        state.visitedRegions.push(id);
+        playSfx('chime');
+        const mapMsg = state.lang === 'zh' ? '探索新地區！+20 XP' : state.lang === 'th' ? 'สำรวจพื้นที่ใหม่! +20 XP' : 'New zone explored! +20 XP';
+        addXP(20, `🗺️ ${mapMsg}`);
+      } else if (award) {
+        playSfx('click');
+      }
+
+      const nowVisited = state.visitedRegions.includes(id);
+      document.getElementById('map-visit-status').textContent = nowVisited ? t.mapVisited : t.mapUnvisited;
+      document.getElementById('map-visit-status').className = `text-xs font-bold ${nowVisited ? 'text-teal' : 'text-slate-400'}`;
+      renderMapPins();
+    }
+
+    function cycleNextMapRegion() {
+      const idx = MAP_REGIONS.findIndex(r => r.id === activeMapId);
+      showMapRegion(MAP_REGIONS[(idx + 1) % MAP_REGIONS.length].id, true);
+    }
+
+    // ==================== TAB 3: INGREDIENT ENCYCLOPEDIA ====================
+    function renderDex() {
+      document.getElementById('dex-grid').innerHTML = INGREDIENTS.map(ing => {
+        const done = state.learnedIngs.includes(ing.id);
+        return `
+          <div onclick="openIngModal('${ing.id}')" class="glass-card rounded-2xl p-4 cursor-pointer flex gap-3.5 items-start ${done ? 'border-teal/45' : ''}">
+            <div class="w-14 h-14 rounded-2xl bg-slate-900/80 border ${done ? 'border-teal/60' : 'border-slate-700'} flex items-center justify-center shrink-0">
+              ${ing.svg}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-white leading-snug">${ing.name[state.lang]}</h3>
+                ${done ? '<span class="text-xs shrink-0">✅</span>' : '<span class="text-[11px] font-bold text-gold shrink-0">+30 XP</span>'}
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-gold/15 border border-gold/25 text-gold text-[10px] font-bold">${ing.origin[state.lang]}</span>
+                <span class="px-2 py-0.5 rounded-md bg-teal/15 border border-teal/25 text-teal text-[10px] font-bold">${ing.season[state.lang]}</span>
+              </div>
+              <p class="mt-2 text-xs text-slate-300 leading-relaxed">${ing.desc[state.lang]}</p>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openIngModal(id) {
+      activeIngId = id;
+      const ing = INGREDIENTS.find(x => x.id === id);
+      if (!ing) return;
+      const t = UI[state.lang];
+      playSfx('click');
+
+      document.getElementById('modal-icon').innerHTML = ing.svg;
+      document.getElementById('modal-title').textContent = ing.name[state.lang];
+      document.getElementById('modal-origin').textContent = ing.origin[state.lang];
+      document.getElementById('modal-season').textContent = ing.season[state.lang];
+      document.getElementById('modal-desc').textContent = ing.desc[state.lang];
+      document.getElementById('modal-lbl-fact').textContent = t.modalFact;
+      document.getElementById('modal-fact').textContent = ing.fact[state.lang];
+      document.getElementById('modal-bars').innerHTML = ing.stats.map(s => `
+        <div>
+          <div class="flex justify-between text-[11px] mb-1"><span class="text-slate-300">${s.k[state.lang]}</span><span class="font-bold text-white">${s.v}%</span></div>
+          <div class="h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${s.c}" style="width:${s.v}%"></div></div>
+        </div>`).join('');
+
+      const done = state.learnedIngs.includes(id);
+      const btn = document.getElementById('modal-learn-btn');
+      btn.disabled = done;
+      btn.textContent = done ? t.btnLearned : t.btnLearn;
+
+      const m = document.getElementById('ing-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeIngModal() {
+      const m = document.getElementById('ing-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function markIngredientLearned() {
+      if (!activeIngId || state.learnedIngs.includes(activeIngId)) return;
+      state.learnedIngs.push(activeIngId);
+      playSfx('chime');
+      const ingMsg = state.lang === 'zh' ? '食材圖鑑已解鎖！+30 XP' : state.lang === 'th' ? 'ปลดล็อกวัตถุดิบแล้ว! +30 XP' : 'Ingredient unlocked! +30 XP';
+      addXP(30, `📚 ${ingMsg}`);
+      renderDex();
+      const btn = document.getElementById('modal-learn-btn');
+      btn.disabled = true;
+      btn.textContent = UI[state.lang].btnLearned;
+    }
+
+    // ==================== TAB 4: TIMED QUIZ ====================
+    function startQuizTimer() {
+      stopQuizTimer();
+      timerSec = QUIZ_TIME_LIMIT;
+      updateTimerUI();
+      timerHandle = setInterval(() => {
+        timerSec--;
+        updateTimerUI();
+        if (timerSec <= 0) {
+          stopQuizTimer();
+          handleTimeUp();
+        }
+      }, 1000);
+    }
+
+    function stopQuizTimer() {
+      if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+    }
+
+    function updateTimerUI() {
+      const ring = document.getElementById('timer-ring');
+      const num = document.getElementById('timer-num');
+      num.textContent = Math.max(0, timerSec);
+      const offset = 113.1 * (1 - Math.max(0, timerSec) / QUIZ_TIME_LIMIT);
+      ring.style.strokeDashoffset = offset;
+      ring.style.stroke = timerSec <= 5 ? '#fb7185' : '#e5b94c';
+    }
+
+    function renderQuestionTextOnly() {
+      const t = UI[state.lang];
+      const item = QUIZ[quizIndex];
+      document.getElementById('quiz-progress-text').textContent = t.quizProgress(quizIndex + 1, QUIZ.length);
+      document.getElementById('quiz-question').textContent = item.q[state.lang];
+      document.getElementById('quiz-score').textContent = quizScore;
+      const letters = ['A', 'B', 'C'];
+      document.getElementById('quiz-options').innerHTML = item.options.map((opt, idx) => `
+        <button type="button" id="q-opt-${idx}" onclick="selectAnswer(${idx})" class="w-full text-left p-4 rounded-2xl border border-slate-600/70 bg-slate-800/60 hover:border-gold/60 hover:bg-slate-800/95 text-sm sm:text-base text-slate-100 flex items-start gap-3 transition-all cursor-pointer">
+          <span class="w-6 h-6 rounded-lg bg-slate-700/80 text-gold text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${letters[idx]}</span>
+          <span>${opt[state.lang]}</span>
+        </button>`).join('');
+    }
+
+    function loadQuestion() {
+      quizLocked = false;
+      document.getElementById('quiz-feedback').classList.add('hidden');
+      document.getElementById('btn-5050').disabled = used5050;
+      document.getElementById('btn-skip').disabled = usedSkip;
+      renderQuestionTextOnly();
+      const cb = document.getElementById('combo-badge');
+      if (quizCombo >= 2) { cb.textContent = `🔥 x${quizCombo}`; cb.classList.remove('hidden'); }
+      else cb.classList.add('hidden');
+      if (currentTab === 'quiz') startQuizTimer();
+    }
+
+    function useFiftyFifty() {
+      if (used5050 || quizLocked) return;
+      used5050 = true;
+      playSfx('click');
+      document.getElementById('btn-5050').disabled = true;
+      const ans = QUIZ[quizIndex].answer;
+      const wrongs = [0, 1, 2].filter(i => i !== ans);
+      const hideIdx = wrongs[Math.floor(Math.random() * wrongs.length)];
+      const btn = document.getElementById(`q-opt-${hideIdx}`);
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-25', 'line-through'); }
+    }
+
+    function useSkip() {
+      if (usedSkip || quizLocked) return;
+      usedSkip = true;
+      playSfx('click');
+      document.getElementById('btn-skip').disabled = true;
+      nextQuestion();
+    }
+
+    function handleTimeUp() {
+      if (quizLocked) return;
+      quizLocked = true;
+      quizCombo = 0;
+      const t = UI[state.lang];
+      const item = QUIZ[quizIndex];
+      item.options.forEach((_, i) => {
+        const b = document.getElementById(`q-opt-${i}`);
+        if (b) { b.disabled = true; if (i === item.answer) b.classList.add('border-emerald-400', 'bg-emerald-500/20'); else b.classList.add('opacity-45'); }
+      });
+      playSfx('buzz');
+      showFeedback(false, t.timeUpTitle, item.exp[state.lang]);
+    }
+
+    function selectAnswer(idx) {
+      if (quizLocked) return;
+      quizLocked = true;
+      stopQuizTimer();
+      const t = UI[state.lang];
+      const item = QUIZ[quizIndex];
+      const ok = idx === item.answer;
+
+      item.options.forEach((_, i) => {
+        const b = document.getElementById(`q-opt-${i}`);
+        if (!b) return;
+        b.disabled = true;
+        if (i === item.answer) b.classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-emerald-100');
+        else if (i === idx && !ok) b.classList.add('border-rose-400', 'bg-rose-500/20', 'text-rose-100', 'is-wrong');
+        else b.classList.add('opacity-45');
+      });
+
+      if (ok) {
+        quizScore++;
+        quizCombo++;
+        const speedBonus = timerSec >= 9 ? 10 : 0;
+        const gained = 15 + speedBonus;
+        quizEarnedXP += gained;
+        addXP(gained);
+        playSfx('chime');
+        showFeedback(true, t.correctTitle(speedBonus), item.exp[state.lang]);
+      } else {
+        quizCombo = 0;
+        playSfx('buzz');
+        showFeedback(false, t.wrongTitle, item.exp[state.lang]);
+      }
+      document.getElementById('quiz-score').textContent = quizScore;
+    }
+
+    function showFeedback(ok, title, desc) {
+      const fb = document.getElementById('quiz-feedback');
+      const ft = document.getElementById('feedback-title');
+      fb.className = `mt-5 rounded-2xl border p-4 ${ok ? 'border-emerald-400/50 bg-emerald-500/10' : 'border-rose-400/50 bg-rose-500/10'}`;
+      ft.className = `text-sm font-extrabold mb-1 ${ok ? 'text-emerald-300' : 'text-rose-300'}`;
+      ft.textContent = title;
+      document.getElementById('feedback-desc').textContent = desc;
+      document.getElementById('btn-next-q').textContent = quizIndex < QUIZ.length - 1 ? UI[state.lang].nextBtn : UI[state.lang].finishBtn;
+    }
+
+    function nextQuestion() {
+      playSfx('click');
+      if (quizIndex < QUIZ.length - 1) { quizIndex++; loadQuestion(); }
+      else {
+        stopQuizTimer();
+        if (quizScore > state.quizBestScore) state.quizBestScore = quizScore;
+        checkBadges();
+        saveState();
+        renderQuizSummary(true);
+      }
+    }
+
+    function renderQuizSummary(celebrate) {
+      const t = UI[state.lang];
+      document.getElementById('quiz-active').classList.add('hidden');
+      document.getElementById('quiz-result').classList.remove('hidden');
+      const acc = Math.round((quizScore / QUIZ.length) * 100);
+      document.getElementById('result-emoji').textContent = acc >= 75 ? '🏆' : acc >= 50 ? '🌿' : '🌱';
+      document.getElementById('result-rank').textContent = acc >= 75 ? t.ranks[3].name : acc >= 50 ? t.ranks[1].name : t.ranks[0].name;
+      document.getElementById('result-summary').textContent = state.lang === 'zh'
+        ? '你已完成花蓮食農挑戰賽，快把這份知識分享給朋友吧！'
+        : state.lang === 'th'
+          ? 'คุณจบการท้าทายความรู้เกษตรฮวาเหลียนแล้ว ลองแชร์ผลให้เพื่อนดูสิ!'
+          : 'You completed the Hualien Food Quest! Share your score with your friends.';
+      document.getElementById('res-lbl-score').textContent = t.resScore;
+      document.getElementById('res-score').textContent = `${quizScore}/${QUIZ.length}`;
+      document.getElementById('res-lbl-acc').textContent = t.resAcc;
+      document.getElementById('res-acc').textContent = `${acc}%`;
+      document.getElementById('res-lbl-xp').textContent = t.resXp;
+      document.getElementById('res-xp').textContent = `+${quizEarnedXP}`;
+      document.getElementById('btn-share-res').textContent = t.shareBtn;
+      document.getElementById('btn-retry-quiz').textContent = t.retryBtn;
+      if (celebrate && acc >= 60) { fireConfetti(100); playSfx('levelup'); }
+    }
+
+    function copyQuizSummary() {
+      const text = state.lang === 'zh'
+        ? `我在「花蓮午餐與在地食農知識庫」挑戰賽獲得 ${quizScore}/${QUIZ.length} 題（+${quizEarnedXP} XP）！`
+        : state.lang === 'th'
+          ? `ฉันทำคะแนนได้ ${quizScore}/${QUIZ.length} ข้อ (+${quizEarnedXP} XP) ใน Hualien Food & Agri-Knowledge Quest!`
+          : `I scored ${quizScore}/${QUIZ.length} (+${quizEarnedXP} XP) in the Hualien Food & Agri-Knowledge Quest!`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(UI[state.lang].copiedToast);
+      } catch (e) {}
+      ta.remove();
+    }
+
+    function restartQuiz() {
+      quizIndex = 0; quizScore = 0; quizCombo = 0; quizEarnedXP = 0; used5050 = false; usedSkip = false;
+      playSfx('click');
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-active').classList.remove('hidden');
+      loadQuestion();
+    }
+
+    // ==================== SKY CANVAS: STARS, SHOOTING STARS, MOUSE FIREFLIES ====================
+    const skyCanvas = document.getElementById('sky-canvas');
+    const skyCtx = skyCanvas.getContext('2d');
+    let stars = [], fireflies = [], shootingStar = null;
+    const mouse = { x: -999, y: -999 };
+
+    window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+    function resizeSky() {
+      skyCanvas.width = window.innerWidth;
+      skyCanvas.height = window.innerHeight;
+      stars = Array.from({ length: Math.min(130, Math.floor(window.innerWidth / 10)) }, () => ({
+        x: Math.random() * skyCanvas.width,
+        y: Math.random() * skyCanvas.height * 0.85,
+        r: Math.random() * 1.6 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.018 + 0.006,
+        gold: Math.random() > 0.78,
+      }));
+      fireflies = Array.from({ length: 22 }, () => ({
+        x: Math.random() * skyCanvas.width,
+        y: Math.random() * skyCanvas.height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 2.2 + 1.1,
+        a: Math.random(),
+      }));
+    }
+
+    function animateSky() {
+      skyCtx.clearRect(0, 0, skyCanvas.width, skyCanvas.height);
+      for (const s of stars) {
+        s.phase += s.speed;
+        const alpha = 0.25 + Math.abs(Math.sin(s.phase)) * 0.72;
+        skyCtx.beginPath();
+        skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        skyCtx.fillStyle = s.gold ? `rgba(248, 218, 124, ${alpha})` : `rgba(226, 232, 240, ${alpha})`;
+        skyCtx.fill();
+      }
+      if (!shootingStar && Math.random() < 0.0035) {
+        shootingStar = {
+          x: Math.random() * skyCanvas.width * 0.7,
+          y: Math.random() * skyCanvas.height * 0.28,
+          vx: 8 + Math.random() * 5,
+          vy: 3.5 + Math.random() * 2.5,
+          life: 1,
+        };
+      }
+      if (shootingStar) {
+        const st = shootingStar;
+        const grad = skyCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 11, st.y - st.vy * 11);
+        grad.addColorStop(0, `rgba(248,218,124,${st.life})`);
+        grad.addColorStop(1, 'rgba(248,218,124,0)');
+        skyCtx.strokeStyle = grad;
+        skyCtx.lineWidth = 2;
+        skyCtx.beginPath();
+        skyCtx.moveTo(st.x, st.y);
+        skyCtx.lineTo(st.x - st.vx * 11, st.y - st.vy * 11);
+        skyCtx.stroke();
+        st.x += st.vx; st.y += st.vy; st.life -= 0.022;
+        if (st.life <= 0) shootingStar = null;
+      }
+      for (const f of fireflies) {
+        const dx = f.x - mouse.x;
+        const dy = f.y - mouse.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 110 && dist > 1) {
+          f.vx += (dx / dist) * 0.04;
+          f.vy += (dy / dist) * 0.04;
+        }
+        f.vx *= 0.99; f.vy *= 0.99;
+        f.x += f.vx; f.y += f.vy; f.a += 0.02;
+        if (f.x < 0) f.x = skyCanvas.width;
+        if (f.x > skyCanvas.width) f.x = 0;
+        if (f.y < 0) f.y = skyCanvas.height;
+        if (f.y > skyCanvas.height) f.y = 0;
+        const glow = 0.25 + Math.abs(Math.sin(f.a)) * 0.65;
+        skyCtx.beginPath();
+        skyCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        skyCtx.fillStyle = `rgba(45, 212, 191, ${glow})`;
+        skyCtx.fill();
+      }
+      requestAnimationFrame(animateSky);
+    }
+
+    // ==================== CONFETTI FX ====================
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let confetti = [], fxRunning = false;
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+
+    function fireConfetti(count = 65) {
+      const colors = ['#f8da7c', '#e5b94c', '#2dd4bf', '#38bdf8', '#f8fafc'];
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: fxCanvas.width / 2 + (Math.random() - 0.5) * 180,
+          y: fxCanvas.height * 0.36,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -Math.random() * 11 - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 14,
+          life: 1,
+        });
+      }
+      if (!fxRunning) { fxRunning = true; animateFx(); }
+    }
+
+    function animateFx() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      confetti = confetti.filter(p => p.life > 0.02);
+      for (const p of confetti) {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.rot += p.vRot; p.life -= 0.013;
+        fxCtx.save();
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate((p.rot * Math.PI) / 180);
+        fxCtx.globalAlpha = Math.max(0, p.life);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        fxCtx.restore();
+      }
+      if (confetti.length > 0) requestAnimationFrame(animateFx);
+      else { fxRunning = false; fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height); }
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('resize', () => { resizeSky(); resizeFx(); });
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      resizeSky();
+      resizeFx();
+      animateSky();
+      applyTranslations();
+      loadQuestion();
+    });
+  </script>
+</body>
+</html>
